@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#fbfaf7">
+<title>Guestwise demo</title>
+<link rel="icon" href="../logo/favicon.svg" type="image/svg+xml">
+<style>
+  @font-face { font-family: "Inter Tight"; font-weight: 400 600; font-display: swap; src: url(../fonts/inter-tight-latin.woff2) format("woff2"); }
+  :root {
+    --bg: #fbfaf7; --ink: #141414; --muted: #5c5a55; --line: #e9e6df; --card: #fff; --soft: #f3f0ea;
+    --accent: #ff6a3d; --accent-ink: #1a0b05; --pos: #1f7a4d; --pos-bg: #e3f3ea; --neg: #b3361b; --neg-bg: #fbe7e1;
+    --ease: cubic-bezier(.2, .7, .2, 1); color-scheme: light;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { background: var(--bg); }
+  body { font-family: "Inter Tight", system-ui, -apple-system, sans-serif; color: var(--ink); font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+  button, input, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; background: none; touch-action: manipulation; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+  .num { font-variant-numeric: tabular-nums; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  [hidden] { display: none !important; }
+
+  .shell { max-width: 480px; margin: 0 auto; min-height: 100dvh; position: relative; }
+
+  /* start */
+  .start { padding: max(28px, env(safe-area-inset-top)) 20px 32px; display: flex; flex-direction: column; gap: 28px; min-height: 100dvh; }
+  .brand { display: inline-flex; align-items: center; gap: 1px; font-weight: 600; font-size: 20px; letter-spacing: -.03em; }
+  .brand img { width: 15px; height: 20px; }
+  .start h1 { font-size: 34px; line-height: 1.05; letter-spacing: -.035em; font-weight: 600; }
+  .start .lead { font-size: 17px; margin-top: 12px; }
+  .lbl { font-size: 14px; color: var(--muted); margin-bottom: 8px; display: block; }
+  .types { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .types button { height: 56px; border-radius: 14px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); font-weight: 500; font-size: 17px; transition: transform .15s var(--ease); }
+  .types button:active { transform: scale(.97); }
+  .types button[aria-pressed="true"] { background: var(--ink); color: #fff; box-shadow: none; }
+  .field { width: 100%; height: 52px; padding: 0 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); font-size: 17px; }
+  .field:focus { outline: none; border-color: var(--ink); }
+  textarea.field { height: 88px; padding: 12px 16px; resize: none; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 52px; padding: 0 22px; border-radius: 999px; background: var(--ink); color: #fff; font-weight: 500; font-size: 17px; transition: transform .15s var(--ease), background-color .2s; }
+  .btn:active { transform: scale(.97); }
+  @media (hover: hover) { .btn:hover { background: #2b2a28; } .btn.hot:hover { background: #ff5a28; } .btn.ghost:hover { background: var(--soft); } .types button:hover, .chips button:hover { background: var(--soft); } .types button[aria-pressed="true"]:hover { background: var(--ink); } .todo button:hover span { text-decoration: underline; } }
+  .btn.hot { background: var(--accent); color: var(--accent-ink); }
+  .btn.ghost { background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+  .btn.sm { height: 40px; padding: 0 16px; font-size: 15px; }
+  .btn.wide { width: 100%; }
+  .btn:disabled { opacity: .5; }
+  .fine { font-size: 14px; color: var(--muted); }
+  .steps { list-style: none; padding: 0; display: grid; gap: 14px; }
+  .steps li { display: grid; grid-template-columns: 32px 1fr; gap: 12px; align-items: start; }
+  .steps b { width: 32px; height: 32px; border-radius: 50%; background: var(--soft); display: grid; place-items: center; font-size: 15px; font-weight: 600; }
+  .steps strong { display: block; font-weight: 600; }
+  .steps span { color: var(--muted); font-size: 15px; }
+
+  /* app */
+  .top { position: sticky; top: 0; z-index: 5; background: var(--bg); display: flex; align-items: center; gap: 10px; padding: max(10px, env(safe-area-inset-top)) 16px 10px; border-bottom: 1px solid var(--line); }
+  .top .who { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; }
+  .top .who img { width: 22px; height: 28px; flex: none; }
+  .top .bname { font-weight: 600; font-size: 16px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .top .plan { font-size: 12px; color: var(--muted); }
+  .top .back { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; margin-left: -8px; }
+  .top .back svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  main { padding: 20px 16px calc(96px + env(safe-area-inset-bottom)); }
+  .screen { display: grid; gap: 16px; animation: in .35s var(--ease); }
+  @keyframes in { from { opacity: 0; transform: translateY(10px); } }
+  .screen > h1 { font-size: 26px; letter-spacing: -.03em; line-height: 1.15; font-weight: 600; }
+  .screen > .sub { color: var(--muted); font-size: 15px; margin-top: -10px; }
+  .how { background: var(--soft); border-radius: 14px; padding: 12px 14px; font-size: 14px; color: var(--ink); display: flex; gap: 10px; }
+  .how svg { flex: none; width: 18px; height: 18px; margin-top: 2px; fill: var(--accent); }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+  .card h2 { font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
+  .card .ch { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+  .card .ch .meta { font-size: 13px; color: var(--muted); }
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); padding: 0; }
+  .kpis > div { padding: 14px 12px; }
+  .kpis > div + div { border-left: 1px solid var(--line); }
+  .kpis small { display: block; font-size: 13px; color: var(--muted); }
+  .kpis b { display: block; font-size: 26px; font-weight: 500; letter-spacing: -.02em; line-height: 1.2; }
+  .kpis b i { font-style: normal; font-size: 14px; color: var(--muted); font-weight: 400; }
+  .kpis em { font-style: normal; font-size: 12px; color: var(--muted); }
+
+  .todo { list-style: none; padding: 0; }
+  .todo li + li { border-top: 1px solid var(--line); }
+  .todo button { width: 100%; text-align: left; display: flex; align-items: center; gap: 12px; padding: 12px 0; min-height: 56px; }
+  .todo .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); flex: none; }
+  .todo .dot.ok { background: var(--line); }
+  .todo span { flex: 1; }
+  .todo span small { display: block; color: var(--muted); font-size: 13px; }
+  .chev { width: 18px; height: 18px; flex: none; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* bars */
+  .bars { display: grid; gap: 10px; }
+  .bar { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-size: 14px; }
+  .bar .track { grid-column: 1 / -1; height: 10px; border-radius: 5px; background: var(--soft); overflow: hidden; }
+  .bar .fill { height: 100%; border-radius: 5px; background: #cfcac0; transform-origin: left; animation: grow .8s var(--ease) both; }
+  .bar.me .fill { background: var(--accent); }
+  .bar.me { font-weight: 600; }
+  @keyframes grow { from { transform: scaleX(0); } }
+  .cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; align-items: end; height: 120px; margin-top: 4px; }
+  .cols div { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; height: 100%; font-size: 12px; color: var(--muted); }
+  .cols i { display: block; width: 100%; max-width: 44px; border-radius: 6px 6px 2px 2px; background: var(--accent); transform-origin: bottom; animation: rise .8s var(--ease) both; }
+  .cols b { font-size: 13px; color: var(--ink); font-weight: 500; }
+  @keyframes rise { from { transform: scaleY(0); } }
+  .big { font-size: 34px; font-weight: 500; letter-spacing: -.03em; line-height: 1.1; }
+  .big i { font-style: normal; font-size: 15px; color: var(--muted); font-weight: 400; letter-spacing: 0; }
+
+  /* reviews */
+  .seg { display: grid; grid-template-columns: 1fr 1fr; background: var(--soft); border-radius: 999px; padding: 4px; }
+  .seg button { height: 40px; border-radius: 999px; font-weight: 500; font-size: 15px; color: var(--muted); }
+  .seg button[aria-selected="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .toggle { display: flex; align-items: center; gap: 12px; }
+  .toggle span { flex: 1; font-size: 15px; }
+  .toggle small { display: block; color: var(--muted); font-size: 13px; }
+  .switch { width: 50px; height: 30px; border-radius: 15px; background: #d6d2ca; position: relative; flex: none; transition: background-color .2s; }
+  .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); transition: transform .2s var(--ease); }
+  .switch[aria-checked="true"] { background: var(--pos); }
+  .switch[aria-checked="true"]::after { transform: translateX(20px); }
+  .rev { display: grid; gap: 10px; }
+  .rev .rh { display: flex; align-items: center; gap: 10px; }
+  .av { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; font-size: 14px; flex: none; }
+  .rev .rh div { flex: 1; min-width: 0; }
+  .rev .rh strong { display: block; font-weight: 600; font-size: 15px; }
+  .stars { color: var(--accent); letter-spacing: 1px; font-size: 14px; }
+  .stars s { text-decoration: none; color: #d9d4ca; }
+  .rev .when { font-size: 13px; color: var(--muted); }
+  .rev p { font-size: 16px; }
+  .reply { background: var(--soft); border-radius: 12px; padding: 12px 14px; font-size: 15px; white-space: pre-wrap; min-height: 48px; }
+  .reply small { display: block; color: var(--muted); font-size: 13px; margin-bottom: 4px; }
+  .reply[contenteditable="true"] { background: #fff; box-shadow: inset 0 0 0 1.5px var(--ink); outline: none; }
+  .caret::after { content: "▍"; color: var(--accent); animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .acts { display: flex; gap: 8px; flex-wrap: wrap; }
+  .done-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; color: var(--pos); background: var(--pos-bg); border-radius: 999px; padding: 6px 12px; }
+  .pill { display: inline-block; font-size: 12px; font-weight: 500; border-radius: 999px; padding: 2px 8px; background: var(--soft); color: var(--muted); }
+  .pill.neg { background: var(--neg-bg); color: var(--neg); }
+  .pill.pos { background: var(--pos-bg); color: var(--pos); }
+
+  /* report */
+  .rep { display: grid; gap: 12px; }
+  .rep div { display: grid; grid-template-columns: 96px 1fr; gap: 12px; font-size: 15px; }
+  .rep dt { color: var(--muted); }
+  .themes { list-style: none; padding: 0; }
+  .themes li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; font-size: 15px; }
+  .themes li + li { border-top: 1px solid var(--line); }
+
+  /* chat */
+  .chat { display: grid; gap: 10px; }
+  .msg { max-width: 86%; padding: 10px 14px; border-radius: 18px; font-size: 15px; white-space: pre-wrap; }
+  .msg.me { justify-self: end; background: var(--ink); color: #fff; border-bottom-right-radius: 6px; }
+  .msg.ai { background: var(--card); border: 1px solid var(--line); border-bottom-left-radius: 6px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips button { min-height: 40px; padding: 8px 14px; border-radius: 999px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); font-size: 14px; text-align: left; }
+  .chips button:active { transform: scale(.97); }
+  .composer { display: flex; gap: 8px; }
+  .composer .field { height: 48px; border-radius: 999px; }
+  .composer .btn { width: 48px; height: 48px; padding: 0; flex: none; }
+  .composer svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* marketing */
+  .post { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .post .ph { display: flex; align-items: center; gap: 8px; padding: 10px 12px; font-size: 14px; font-weight: 600; }
+  .post .ph img { width: 26px; height: 26px; border-radius: 50%; background: var(--soft); padding: 4px; }
+  .post .pic { aspect-ratio: 1; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; padding: 28px; text-align: center; }
+  .post .pic q { font-size: 26px; font-weight: 600; letter-spacing: -.02em; line-height: 1.15; quotes: "”" "”"; }
+  .post .pic small { display: block; margin-top: 14px; font-size: 15px; font-weight: 500; }
+  .post .cap { padding: 10px 12px 12px; font-size: 14px; white-space: pre-wrap; }
+  .mail { border: 1px solid var(--line); border-radius: 14px; padding: 14px; font-size: 15px; white-space: pre-wrap; }
+  .mail .subj { font-weight: 600; margin-bottom: 8px; white-space: normal; }
+  .fix { list-style: none; padding: 0; }
+  .fix li { display: flex; gap: 12px; align-items: center; padding: 12px 0; }
+  .fix li + li { border-top: 1px solid var(--line); }
+  .fix span { flex: 1; font-size: 15px; }
+  .fix span small { display: block; color: var(--muted); font-size: 13px; }
+
+  /* NFC card visual */
+  .nfc { aspect-ratio: 1.586; border-radius: 16px; background: var(--ink); color: #fff; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden; }
+  .nfc .s { color: var(--accent); font-size: 18px; letter-spacing: 2px; }
+  .nfc strong { font-size: 22px; font-weight: 600; letter-spacing: -.02em; line-height: 1.15; display: block; }
+  .nfc small { font-size: 13px; color: #b4b0a8; }
+  .nfc svg.w { position: absolute; right: 18px; top: 18px; width: 30px; height: 30px; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; }
+
+  /* tab bar */
+  .tabs { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; z-index: 6; background: var(--card); border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
+  .tabs button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; font-size: 11px; font-weight: 500; color: var(--muted); min-height: 52px; position: relative; }
+  .tabs svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .tabs button[aria-current="page"] { color: var(--ink); }
+  .tabs .badge { position: absolute; top: 2px; left: calc(50% + 6px); min-width: 18px; height: 18px; border-radius: 9px; background: var(--accent); color: var(--accent-ink); font-size: 11px; display: grid; place-items: center; padding: 0 5px; }
+
+  /* sheet */
+  .scrim { position: fixed; inset: 0; background: rgba(20,20,20,.4); z-index: 20; animation: fade .2s; }
+  @keyframes fade { from { opacity: 0; } }
+  .sheet { position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); width: 100%; max-width: 480px; max-height: 92dvh; overflow-y: auto; background: var(--bg); border-radius: 22px 22px 0 0; z-index: 21; overscroll-behavior: contain; padding: 10px 20px calc(24px + env(safe-area-inset-bottom)); animation: up .3s var(--ease); box-shadow: 0 -10px 40px rgba(0,0,0,.15); }
+  @keyframes up { from { transform: translate(-50%, 100%); } }
+  .sheet .grab { width: 40px; height: 5px; border-radius: 3px; background: #d6d2ca; margin: 0 auto 14px; }
+  .sheet h2 { font-size: 24px; letter-spacing: -.03em; line-height: 1.15; font-weight: 600; }
+  .sheet form { display: grid; gap: 10px; margin-top: 16px; }
+  .plans { display: grid; gap: 8px; margin-top: 16px; }
+  .plans div { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 12px 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); }
+  .plans div.on { border: 1.5px solid var(--ink); }
+  .plans strong { font-weight: 600; }
+  .plans b { font-weight: 500; text-align: right; }
+  .plans small { grid-column: 1 / -1; color: var(--muted); font-size: 13px; }
+  .ferr { color: var(--neg); font-size: 14px; }
+  .thanks { text-align: center; padding: 24px 0 8px; display: grid; gap: 10px; justify-items: center; }
+  .thanks .ok { width: 56px; height: 56px; border-radius: 50%; background: var(--pos-bg); display: grid; place-items: center; }
+  .thanks .ok svg { width: 28px; height: 28px; fill: none; stroke: var(--pos); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  .hp { position: absolute; left: -9999px; }
+
+  .toast { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 14px; z-index: 30; animation: up2 .3s var(--ease); white-space: nowrap; }
+  @keyframes up2 { from { opacity: 0; transform: translate(-50%, 10px); } }
+
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="shell" id="app"></div>
+<div id="live" class="sr" role="status" aria-live="polite"></div>
+<script>
+(() => {
+'use strict';
+const FORM_KEY = 'd97c245d-9ab5-4be1-9cc9-070935691940';
+const MARK = '../logo/gw-mark-orange.svg';
+
+// ---------- example data, one set per industry ----------
+const T = {
+  kafe: { label: 'Kafé', name: 'Kafé Linnéa', owner: 'Elin', guest: 'gäster', hist: { 5: 27, 4: 7, 3: 2, 2: 1, 1: 1 }, replied: 35,
+    neighbours: [['Kafé Tallkotten', 212], ['Bryggan Kaffebar', 96], ['Kanelhörnan', 57]],
+    reviews: [
+      { n: 'Sara L.', s: 5, d: 0, t: 'Bästa kanelbullen i stan! Personalen är så trevlig.', r: 'Tack Sara! Bullarna bakas varje morgon, så det här värmer. Prova kardemummabullen nästa gång, den är personalens favorit. /Elin' },
+      { n: 'Karin O.', s: 2, d: 1, t: 'Gott kaffe, men jag fick vänta 20 minuter på mackan en lördag.', r: 'Hej Karin, tack för att du säger till, och förlåt för väntan. På lördagar mellan 11 och 14 har vi varit för få bakom disken. Nu är vi en till på de passen. Hoppas du ger oss en ny chans! /Elin' },
+      { n: 'Ahmed R.', s: 4, d: 2, t: 'Mysigt ställe och bra havrelatte. Lite trångt vid fönstret.', r: 'Tack Ahmed! Kul att latten föll i smak. Fönsterborden är populära, men vardagar före tio brukar det vara lugnare. /Elin' },
+      { n: 'Emma W.', s: 5, d: 4, t: 'Perfekt ställe att jobba från, bra wifi och gott kaffe.', r: 'Tack Emma! Välkommen tillbaka med datorn, påfyllning av bryggkaffe ingår alltid. /Elin', pub: true },
+      { n: 'Jonas P.', s: 5, d: 6, t: 'Underbar morotskaka.', r: 'Tack Jonas! Morotskakan är vår egen mormors recept. /Elin', pub: true } ],
+    likes: 'Bullarna, personalen, stämningen', dislikes: 'Väntetid på lördagar', action: 'Sätt in en extra person 11–14 på lördagar',
+    themes: [['Bullar och bakverk', 14, 1], ['Personalen', 11, 1], ['Väntetid', 4, 0], ['Trångt vid fönstret', 2, 0]],
+    quote: 'Bästa kanelbullen i stan!', quoteBy: 'Sara',
+    post: 'Sara tycker att vi har stans bästa kanelbulle, och vem är vi att säga emot? 🥐\nBullarna bakas varje morgon från kvart i sex. Kom förbi i helgen!\n#kanelbulle #fika',
+    mailSubj: 'Nytt i höst: kardemummabullar varje lördag',
+    mail: 'Hej!\n\nTack för att du fikar hos oss. I höst bakar vi kardemummabullar varje lördag, och på fredagar får du 10 % på en hel långpanna att ta med till jobbet.\n\nVi ses vid disken!\nElin och gänget på {name}',
+    chat: [
+      ['Hur får vi fler recensioner?', 'Ni har fått 12 recensioner via NFC-kortet på fyra veckor, det funkar. Ställ ett kort till vid fönsterborden där folk sitter länge, och be personalen nämna det när någon säger att det var gott. Då borde ni gå om Kanelhörnan inom ett par månader.'],
+      ['Vad gör vi åt väntetiden på lördagar?', 'Fyra recensioner senaste månaden nämner väntetid, alla på lördagar mellan 11 och 14. Det är er enda tydliga klagan. En extra person de timmarna, eller färdiga mackor i disken från 11, löser det mesta.'],
+      ['När ska vi posta på Instagram?', 'Era gäster är mest aktiva torsdag–fredag kl. 7–9 när de planerar helgen. Posta veckans bakverk torsdag morgon, jag har redan gjort ett utkast under Marknad.'] ] },
+
+  rest: { label: 'Restaurang', name: 'Restaurang Bryggan', owner: 'Marco', guest: 'gäster', hist: { 5: 25, 4: 8, 3: 3, 2: 1, 1: 1 }, replied: 35,
+    neighbours: [['Sjökrogen', 248], ['Trattoria Ponte', 131], ['Hamnköket', 64]],
+    reviews: [
+      { n: 'Lisa H.', s: 5, d: 0, t: 'Fantastisk fisksoppa och supertrevlig servering. Vi kommer tillbaka!', r: 'Tack Lisa! Fisksoppan lagas på dagens fångst, så den ändras lite från vecka till vecka. Välkomna tillbaka, fråga gärna efter veckans dessert. /Marco' },
+      { n: 'Peter S.', s: 2, d: 1, t: 'Maten var god men vi väntade 45 minuter på varmrätten en fredag.', r: 'Hej Peter, tack för att du berättar, och förlåt för väntan. Köket har varit för hårt bokat på fredagar. Nu tar vi färre bord per sittning så att maten kommer i tid. Hoppas vi ses igen. /Marco' },
+      { n: 'Sofia K.', s: 4, d: 2, t: 'Härlig utsikt och bra vinlista. Lite hög ljudnivå inne.', r: 'Tack Sofia! Kul att du gillade vinlistan. Vill du ha det lugnare kan du boka bord på terrassen eller före 18. /Marco' },
+      { n: 'David M.', s: 5, d: 3, t: 'Bästa räkmackan på västkusten.', r: 'Tack David! Räkorna handskalas varje morgon, så det betyder mycket. /Marco', pub: true },
+      { n: 'Helena G.', s: 5, d: 5, t: 'Firade vår bröllopsdag här, allt var perfekt.', r: 'Grattis Helena, och tack för att ni valde oss för en så fin dag! /Marco', pub: true } ],
+    likes: 'Fisksoppan, utsikten, servicen', dislikes: 'Väntetid på fredagar', action: 'Ta färre bord per sittning på fredagar',
+    themes: [['Fisk och skaldjur', 16, 1], ['Servicen', 12, 1], ['Väntetid', 5, 0], ['Ljudnivå', 3, 0]],
+    quote: 'Fantastisk fisksoppa och supertrevlig servering.', quoteBy: 'Lisa',
+    post: 'Lisa sa det bäst: fantastisk fisksoppa. 🐟\nVeckans soppa lagas på dagens fångst från hamnen. Boka bord via länken i bion.\n#fisksoppa #västkusten',
+    mailSubj: 'Höstmenyn är här, och terrassen har värme',
+    mail: 'Hej!\n\nHöstmenyn är här, med hummersoppa och veckans fångst. Terrassen är öppen med värmelampor hela oktober.\n\nBoka bord genom att svara på mejlet eller ring oss.\nMarco och köket på {name}',
+    chat: [
+      ['Hur får vi fler recensioner?', 'Lägg NFC-kortet i notan när ni lämnar den, då blippar gästen medan de ändå sitter kvar. Ni har fått 12 recensioner via kortet på fyra veckor. Med kortet vid varje bord borde ni gå om Hamnköket inom kort.'],
+      ['Vad gör vi åt väntetiden på fredagar?', 'Fem recensioner senaste månaden nämner väntetid, nästan alla en fredag efter 19. Färre bord per sittning eller en enklare fredagsmeny skulle ta bort er vanligaste klagan.'],
+      ['Vilken rätt ska vi lyfta i marknadsföringen?', 'Fisksoppan nämns i 16 recensioner, alltid positivt. Den är er starkaste rätt. Jag har gjort ett Instagram-inlägg om den under Marknad.'] ] },
+
+  salong: { label: 'Salong', name: 'Salong Lina', owner: 'Lina', guest: 'kunder', hist: { 5: 29, 4: 5, 3: 2, 2: 1, 1: 1 }, replied: 35,
+    neighbours: [['Hårstudion City', 187], ['Klipp & Färg', 92], ['Barberaren', 55]],
+    reviews: [
+      { n: 'Maja E.', s: 5, d: 0, t: 'Lina är en stjärna, äntligen en klippning jag är nöjd med!', r: 'Tack Maja, vad glad jag blir! Välkommen tillbaka om 6–8 veckor så håller vi formen. /Lina' },
+      { n: 'Anna B.', s: 2, d: 1, t: 'Fint resultat, men jag fick vänta 25 minuter på min tid.', r: 'Hej Anna, tack för att du säger till, och förlåt att du fick vänta. Vi har lagt in mer tid mellan bokningarna så att det inte händer igen. Hoppas vi ses snart. /Lina' },
+      { n: 'Omar F.', s: 4, d: 2, t: 'Bra skäggtrimning och schysst pris. Svårt att hitta parkering.', r: 'Tack Omar! Kul att du var nöjd. Tips: efter 17 finns det gratis parkering på gatan bakom salongen. /Lina' },
+      { n: 'Julia S.', s: 5, d: 4, t: 'Bästa färgningen jag gjort. Tog tid att förklara allt.', r: 'Tack Julia! Det är ditt hår, så du ska veta exakt vad vi gör. /Lina', pub: true },
+      { n: 'Erik L.', s: 5, d: 6, t: 'Snabbt, proffsigt och trevligt.', r: 'Tack Erik, välkommen tillbaka! /Lina', pub: true } ],
+    likes: 'Klippningen, bemötandet, färgningen', dislikes: 'Förseningar på eftermiddagen', action: 'Lägg 10 minuter extra mellan bokningar efter 14',
+    themes: [['Klippning och färg', 15, 1], ['Bemötandet', 12, 1], ['Förseningar', 4, 0], ['Parkering', 2, 0]],
+    quote: 'Äntligen en klippning jag är nöjd med!', quoteBy: 'Maja',
+    post: 'Det här gör vår vecka. Tack Maja! ✂️\nVi har lediga tider på torsdag och fredag, boka via länken i bion.\n#frisör #klippning',
+    mailSubj: 'Lediga tider i december, boka innan jul',
+    mail: 'Hej!\n\nDecember fylls snabbt. Boka din tid före jul nu, så bjuder vi på en inpackningsbehandling till klippningen.\n\nVarma hälsningar\nLina på {name}',
+    chat: [
+      ['Hur får vi fler recensioner?', 'Ha NFC-kortet vid kassan och be kunden blippa medan du tar betalt, när de precis sett sig i spegeln. Ni har fått 12 recensioner via kortet på fyra veckor. Fortsätter det så går ni om Barberaren inom ett par månader.'],
+      ['Vad gör vi åt förseningarna?', 'Fyra recensioner senaste månaden nämner väntan, alla efter 14. Eftermiddagarna är överbokade. Lägg 10 minuter mellan bokningarna efter 14, så försvinner er enda tydliga klagan.'],
+      ['Hur fyller vi luckor i kalendern?', 'Torsdagar och fredagar förmiddag har flest luckor. Skicka ett kort nyhetsbrev med lediga tider på måndagar. Jag har gjort ett utkast under Marknad.'] ] },
+
+  bageri: { label: 'Bageri', name: 'Bageri Kornet', owner: 'Johan', guest: 'kunder', hist: { 5: 28, 4: 6, 3: 2, 2: 1, 1: 1 }, replied: 35,
+    neighbours: [['Stadsbageriet', 203], ['Surdegsboden', 88], ['Konditori Rosen', 59]],
+    reviews: [
+      { n: 'Eva N.', s: 5, d: 0, t: 'Surdegsbrödet är det bästa jag ätit. Värt varje krona.', r: 'Tack Eva! Surdegen har vi matat varje dag sedan vi öppnade, så det här värmer. Prova rågbrödet på fredagar också. /Johan' },
+      { n: 'Nils T.', s: 2, d: 1, t: 'Kanelbullarna var slut redan vid tio på lördagen.', r: 'Hej Nils, förlåt, det är tråkigt att gå därifrån tomhänt. Nu bakar vi en extra sats på lördagar, och du kan alltid förbeställa till dagen efter. /Johan' },
+      { n: 'Lea M.', s: 4, d: 2, t: 'Supergott, men kön var lång på morgonen.', r: 'Tack Lea! Morgonrusningen är både kul och jobbig för oss. Nu öppnar vi en andra kassa mellan 8 och 9. /Johan' },
+      { n: 'Fredrik A.', s: 5, d: 3, t: 'Lussekatterna är magiska.', r: 'Tack Fredrik! Saffranet köper vi från en liten odling på Gotland. /Johan', pub: true },
+      { n: 'Ingrid K.', s: 5, d: 5, t: 'Trevligaste bageriet i stan.', r: 'Tack Ingrid, välkommen tillbaka! /Johan', pub: true } ],
+    likes: 'Surdegsbrödet, kanelbullarna, personalen', dislikes: 'Slutsålt på lördagar', action: 'Baka en extra sats bullar på lördagar',
+    themes: [['Surdegsbröd', 15, 1], ['Bullar', 12, 1], ['Slutsålt', 4, 0], ['Kö på morgonen', 3, 0]],
+    quote: 'Surdegsbrödet är det bästa jag ätit.', quoteBy: 'Eva',
+    post: 'När Eva säger att det är det bästa brödet hon ätit blir vi lite rörda. 🍞\nSurdegen är matad varje dag sedan vi öppnade. Förbeställ till helgen i butiken.\n#surdeg #bageri',
+    mailSubj: 'Lussekatter från 1 december, förbeställ nu',
+    mail: 'Hej!\n\nFrån 1 december bakar vi lussekatter med gotländskt saffran varje morgon. Förbeställ till lucia eller jobbets fika genom att svara på mejlet.\n\nHälsningar\nJohan på {name}',
+    chat: [
+      ['Hur får vi fler recensioner?', 'Ställ NFC-kortet vid kassan där kunden ändå väntar på växel. Ni har fått 12 recensioner via kortet på fyra veckor. Fortsätter det så går ni om Konditori Rosen inom ett par månader.'],
+      ['Vad gör vi åt att det tar slut?', 'Fyra recensioner senaste månaden nämner att bullarna var slut, alla en lördag före elva. En extra sats på lördagar och förbeställning via mejl löser det.'],
+      ['Vad ska vi lyfta i marknadsföringen?', 'Surdegsbrödet nämns i 15 recensioner, alltid positivt. Det är det folk kommer för. Jag har gjort ett inlägg om det under Marknad.'] ] }
+};
+const WEEKS = [['v. 46', 9], ['v. 47', 12], ['v. 48', 11], ['v. 49', 15]];
+const NFC_REVIEWS = 12, SUBSCRIBERS = 312;
+const WEB = [
+  ['Lägg till julöppettider på Google', 'Många söker på öppettider i december'],
+  ['Visa era bästa recensioner på hemsidan', 'Fem utvalda femstjärniga, uppdateras själv'],
+  ['Lägg till en tydlig knapp: Hitta hit', 'Mobilbesökare letar efter adressen först']
+];
+
+// ---------- state ----------
+let S = null; // { key, name, tab, reviews, auto, chat, done:Set }
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fill = (s) => s.replace(/\{name\}/g, S.name);
+const D = () => T[S.key];
+const app = $('#app');
+const say = (m) => { $('#live').textContent = m; };
+const toast = (m) => { document.querySelectorAll('.toast').forEach((t) => t.remove()); const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); say(m); setTimeout(() => t.remove(), 2400); };
+const stars = (n) => '★'.repeat(n) + '<s>' + '★'.repeat(5 - n) + '</s>';
+const ago = (d) => d === 0 ? 'I dag' : d === 1 ? 'I går' : d + ' dagar sedan';
+const TINTS = ['#ffe1d6', '#e6defc', '#d9ecfb', '#fde3ec', '#e2f1e6'];
+const av = (n, i) => `<span class="av" style="background:${TINTS[i % TINTS.length]}" aria-hidden="true">${esc(n[0])}</span>`;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function stats() {
+  const d = D(), h = d.hist, n = Object.values(h).reduce((a, b) => a + b, 0);
+  const avg = Object.entries(h).reduce((a, [k, v]) => a + k * v, 0) / n;
+  const waiting = S.reviews.filter((r) => !r.pub).length;
+  const replied = d.replied + S.reviews.filter((r) => r.pub && r.mine).length;
+  const rate = Math.round(replied / n * 100);
+  const nb = d.neighbours, next = nb[nb.length - 1];
+  return { n, avg: avg.toFixed(1).replace('.', ','), waiting, rate, next, gap: next[1] - n + 1 };
+}
+console.assert(Object.values(T).every((d) => Object.values(d.hist).reduce((a, b) => a + b, 0) === 38), 'each industry has 38 reviews');
+console.assert(WEEKS.reduce((a, w) => a + w[1], 0) === 47, 'blipps add up');
+
+// ---------- start screen ----------
+function start() {
+  let key = 'kafe';
+  app.innerHTML = `
+  <div class="start">
+    <span class="brand"><img src="../logo/gw-g.svg" alt="" width="15" height="20">uestwise</span>
+    <div>
+      <h1>Så jobbar Guestwise för ert företag</h1>
+      <p class="lead">En AI-assistent som svarar på era recensioner, håller koll på grannarna och sköter marknadsföringen. Ni godkänner, vi gör resten.</p>
+    </div>
+    <ol class="steps">
+      <li><b>1</b><div><strong>Gästen blippar kortet</strong><span>NFC-kortet vid kassan tar dem direkt till er recensionssida på Google.</span></div></li>
+      <li><b>2</b><div><strong>Guestwise skriver svaret</strong><span>Personligt, på gästens språk, om det gästen faktiskt skrev.</span></div></li>
+      <li><b>3</b><div><strong>Ni trycker godkänn</strong><span>Inget publiceras utan ert ok.</span></div></li>
+    </ol>
+    <div>
+      <span class="lbl" id="t-lbl">Vad för slags ställe?</span>
+      <div class="types" role="group" aria-labelledby="t-lbl">
+        ${Object.entries(T).map(([k, d]) => `<button type="button" data-k="${k}" aria-pressed="${k === key}">${d.label}</button>`).join('')}
+      </div>
+    </div>
+    <div>
+      <label class="lbl" for="bn">Företagets namn (valfritt)</label>
+      <input class="field" id="bn" autocomplete="off" spellcheck="false" maxlength="40" placeholder="${esc(T[key].name)}">
+    </div>
+    <button class="btn hot wide" id="go" type="button">Visa demon</button>
+    <p class="fine">Exempeldata. Visar allt som ingår i Pro.</p>
+  </div>`;
+  app.querySelectorAll('.types button').forEach((b) => b.addEventListener('click', () => {
+    key = b.dataset.k; app.querySelectorAll('.types button').forEach((x) => x.setAttribute('aria-pressed', x === b));
+    $('#bn').placeholder = T[key].name;
+  }));
+  $('#go').addEventListener('click', () => {
+    const name = $('#bn').value.trim() || T[key].name;
+    S = { key, name, tab: 'idag', reviews: T[key].reviews.map((r) => ({ ...r })), auto: false, chat: [], done: new Set(), rtab: 'wait' };
+    render(); scrollTo(0, 0);
+  });
+}
+
+// ---------- app shell ----------
+const ICON = {
+  idag: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/>',
+  rev: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
+  ins: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  chat: '<path d="M4 5h16v11H9l-5 4z"/>',
+  mkt: '<path d="M4 10v4h3l7 4V6l-7 4z"/><path d="M18 9a4 4 0 0 1 0 6"/>'
+};
+const TABS = [['idag', 'Idag', 'idag'], ['rev', 'Recensioner', 'rev'], ['ins', 'Insikter', 'ins'], ['chat', 'Rådgivare', 'chat'], ['mkt', 'Marknad', 'mkt']];
+
+function render() {
+  const st = stats();
+  app.innerHTML = `
+  <header class="top">
+    <button class="back" id="back" type="button" aria-label="Byt företag"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="who"><img src="${MARK}" alt="" width="22" height="28"><div style="min-width:0"><div class="bname">${esc(S.name)}</div><div class="plan">Guestwise Pro · exempel</div></div></div>
+    <button class="btn hot sm" id="lead" type="button">Boka visning</button>
+  </header>
+  <main id="main"></main>
+  <nav class="tabs" aria-label="Demo">
+    ${TABS.map(([k, l, ic]) => `<button type="button" data-tab="${k}" ${S.tab === k ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[ic]}</svg>${l}${k === 'rev' && st.waiting ? `<span class="badge num" aria-label="${st.waiting} väntar">${st.waiting}</span>` : ''}</button>`).join('')}
+  </nav>`;
+  $('#back').addEventListener('click', () => { S = null; start(); });
+  $('#lead').addEventListener('click', lead);
+  app.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => go(b.dataset.tab)));
+  screen();
+}
+function go(tab) { S.tab = tab; render(); scrollTo(0, 0); }
+function screen() { ({ idag, rev, ins, chat, mkt })[S.tab](); }
+
+// ---------- Idag ----------
+function idag() {
+  const st = stats(), d = D(), blipps = WEEKS.reduce((a, w) => a + w[1], 0), mx = Math.max(...WEEKS.map((w) => w[1]));
+  const todo = [
+    { k: 'rev', t: st.waiting ? `Svara på ${st.waiting} ${st.waiting === 1 ? 'recension' : 'recensioner'}` : 'Alla recensioner besvarade', s: st.waiting ? 'Svaren är redan skrivna, du godkänner' : 'Bra jobbat', ok: !st.waiting },
+    { k: 'mkt', t: 'Godkänn veckans Instagram-inlägg', s: 'Gjort av en femstjärnig recension', ok: S.done.has('post') },
+    { k: 'mkt', t: `Skicka nyhetsbrevet till ${SUBSCRIBERS} ${d.guest}`, s: 'Utkastet är klart', ok: S.done.has('mail') }
+  ];
+  $('#main').innerHTML = `<section class="screen" aria-labelledby="h">
+    <h1 id="h">Idag</h1>
+    <p class="sub">${todo.some((x) => !x.ok) ? `${todo.filter((x) => !x.ok).length} saker väntar på ditt ok. Resten är redan gjort.` : 'Allt är klart för idag.'}</p>
+    <div class="card kpis num">
+      <div><small>Betyg</small><b>${st.avg}<i> ★</i></b></div>
+      <div><small>Recensioner</small><b>${st.n}</b><em>+${NFC_REVIEWS} på 4 veckor</em></div>
+      <div><small>Besvarade</small><b>${st.rate}<i> %</i></b></div>
+    </div>
+    <div class="card"><div class="ch"><h2>Att göra</h2><span class="meta num">${todo.filter((x) => x.ok).length} av 3 klara</span></div>
+      <ul class="todo">${todo.map((x) => `<li><button type="button" data-go="${x.k}"><i class="dot ${x.ok ? 'ok' : ''}" aria-hidden="true"></i><span>${x.t}<small>${x.s}</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></li>`).join('')}</ul>
+    </div>
+    <div class="card"><div class="ch"><h2>NFC-kortet vid kassan</h2><span class="meta">senaste 4 veckorna</span></div>
+      <p class="big num">${blipps} <i>blipp · ${NFC_REVIEWS} nya recensioner</i></p>
+      <div class="cols num" role="img" aria-label="Blipp per vecka: ${WEEKS.map((w) => w[0] + ' ' + w[1]).join(', ')}">${WEEKS.map((w, i) => `<div><b>${w[1]}</b><i style="height:${Math.round(w[1] / mx * 78)}%;animation-delay:${i * 80}ms"></i>${w[0]}</div>`).join('')}</div>
+    </div>
+    <div class="card"><div class="ch"><h2>Grannarna</h2><button class="meta" type="button" data-go="ins" style="text-decoration:underline">Visa alla</button></div>
+      <p><strong class="num">${st.gap} recensioner till</strong>, sen går ni om ${esc(st.next[0])}.</p>
+    </div>
+  </section>`;
+  $('#main').querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => go(b.dataset.go)));
+}
+
+// ---------- Recensioner ----------
+function rev() {
+  const wait = S.reviews.filter((r) => !r.pub), pub = S.reviews.filter((r) => r.pub);
+  const list = S.rtab === 'wait' ? wait : pub;
+  $('#main').innerHTML = `<section class="screen" aria-labelledby="h">
+    <h1 id="h">Recensioner</h1>
+    <div class="how"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg><span>Så fort någon skriver på Google skriver Guestwise ett svar. Du läser, ändrar om du vill, och trycker godkänn.</span></div>
+    <div class="seg" role="tablist">
+      <button role="tab" type="button" data-r="wait" aria-selected="${S.rtab === 'wait'}">Väntar <span class="num">(${wait.length})</span></button>
+      <button role="tab" type="button" data-r="pub" aria-selected="${S.rtab === 'pub'}">Publicerade <span class="num">(${pub.length})</span></button>
+    </div>
+    <div class="card toggle"><span>Publicera 4 och 5 stjärnor automatiskt<small>Svar på sämre betyg väntar alltid på dig</small></span><button class="switch" type="button" role="switch" aria-checked="${S.auto}" aria-label="Publicera 4 och 5 stjärnor automatiskt"></button></div>
+    <div id="rl" style="display:grid;gap:12px">${list.length ? '' : `<div class="card"><p>${S.rtab === 'wait' ? 'Inget väntar. Alla recensioner har ett svar.' : 'Inga publicerade svar än.'}</p></div>`}</div>
+  </section>`;
+  $('#main').querySelectorAll('[data-r]').forEach((b) => b.addEventListener('click', () => { S.rtab = b.dataset.r; rev(); }));
+  $('.switch').addEventListener('click', (e) => {
+    S.auto = !S.auto; e.currentTarget.setAttribute('aria-checked', S.auto);
+    if (S.auto) { let n = 0; S.reviews.forEach((r) => { if (!r.pub && r.s >= 4) { r.pub = true; r.mine = true; n++; } }); render(); toast(n ? `${n} svar publicerades automatiskt` : 'Automatisk publicering på'); } else toast('Automatisk publicering av');
+  });
+  const rl = $('#rl');
+  list.forEach((r) => {
+    const i = S.reviews.indexOf(r), el = document.createElement('article');
+    el.className = 'card rev';
+    el.innerHTML = `<div class="rh">${av(r.n, i)}<div><strong>${esc(r.n)}</strong><span class="stars" aria-label="${r.s} av 5 stjärnor">${stars(r.s)}</span></div><span class="when">${ago(r.d)}</span></div>
+      <p>${esc(r.t)}</p>
+      ${r.pub ? `<div class="reply"><small>Ert svar</small>${esc(r.r)}</div><span class="done-tag">✓ Publicerat på Google</span>`
+        : `<div class="reply" data-reply><small>Förslag från Guestwise</small><span data-txt></span></div>
+           <div class="acts" data-acts hidden><button class="btn sm" type="button" data-ok>Godkänn och publicera</button><button class="btn ghost sm" type="button" data-edit>Ändra</button></div>`}`;
+    rl.appendChild(el);
+    if (!r.pub) {
+      const txt = el.querySelector('[data-txt]'), acts = el.querySelector('[data-acts]');
+      type(txt, r.r, () => { acts.hidden = false; }, i * 250);
+      el.querySelector('[data-edit]').addEventListener('click', (e) => {
+        const box = el.querySelector('[data-reply]'), editing = box.getAttribute('contenteditable') === 'true';
+        if (editing) { box.removeAttribute('contenteditable'); r.r = txt.textContent; e.currentTarget.textContent = 'Ändra'; }
+        else { box.setAttribute('contenteditable', 'true'); e.currentTarget.textContent = 'Spara'; txt.focus(); const s = getSelection(); s.selectAllChildren(txt); s.collapseToEnd(); }
+      });
+      el.querySelector('[data-ok]').addEventListener('click', () => {
+        const box = el.querySelector('[data-reply]'); if (box.getAttribute('contenteditable') === 'true') r.r = txt.textContent;
+        r.pub = true; r.mine = true; toast('Publicerat på Google'); render();
+      });
+    }
+  });
+}
+
+// typewriter for drafts and chat answers
+function type(el, text, done, delay = 0) {
+  if (reduced) { el.textContent = text; done && done(); return; }
+  el.classList.add('caret'); el.textContent = '';
+  let i = 0;
+  setTimeout(function tick() {
+    if (!el.isConnected) return;
+    i = Math.min(text.length, i + 3); el.textContent = text.slice(0, i);
+    if (i < text.length) setTimeout(tick, 18); else { el.classList.remove('caret'); done && done(); }
+  }, delay + 350);
+}
+
+// ---------- Insikter ----------
+function ins() {
+  const st = stats(), d = D();
+  const rows = [...d.neighbours, [S.name, st.n, true]].sort((a, b) => b[1] - a[1]), mx = rows[0][1];
+  $('#main').innerHTML = `<section class="screen" aria-labelledby="h">
+    <h1 id="h">Insikter</h1>
+    <div class="card"><div class="ch"><h2>Ni mot grannarna</h2><span class="meta">recensioner på Google</span></div>
+      <div class="bars num">${rows.map((r) => `<div class="bar ${r[2] ? 'me' : ''}"><span>${esc(r[0])}</span><span>${r[1]}</span><div class="track"><div class="fill" style="width:${r[1] / mx * 100}%"></div></div></div>`).join('')}</div>
+      <p style="margin-top:14px"><strong class="num">${st.gap} recensioner till</strong>, sen går ni om ${esc(st.next[0])}. Med takten från NFC-kortet tar det ungefär ${Math.ceil(st.gap / (NFC_REVIEWS / 4))} veckor.</p>
+    </div>
+    <div class="card"><div class="ch"><h2>Veckorapport</h2><span class="meta">vecka 49</span></div>
+      <dl class="rep">
+        <div><dt>Gillar</dt><dd>${esc(d.likes)}</dd></div>
+        <div><dt>Klagar på</dt><dd>${esc(d.dislikes)}</dd></div>
+        <div><dt>Gör så här</dt><dd><strong>${esc(d.action)}</strong></dd></div>
+      </dl>
+    </div>
+    <div class="card"><div class="ch"><h2>Vad ${d.guest}na pratar om</h2><span class="meta">senaste 30 dagarna</span></div>
+      <ul class="themes">${d.themes.map((t) => `<li><span>${esc(t[0])}</span><span class="pill ${t[2] ? 'pos' : 'neg'} num">${t[1]} ${t[2] ? 'positiva' : 'klagar'}</span></li>`).join('')}</ul>
+    </div>
+  </section>`;
+}
+
+// ---------- Rådgivare ----------
+function chat() {
+  const d = D();
+  $('#main').innerHTML = `<section class="screen" aria-labelledby="h">
+    <h1 id="h">Rådgivare</h1>
+    <p class="sub">Fråga vad som helst om ${esc(S.name)}. Svaren bygger på era egna recensioner och siffror.</p>
+    <div class="chat" id="ch" aria-live="polite"><div class="msg ai">Hej ${esc(d.owner)}! Jag har läst alla ${stats().n} recensioner. Vad vill du veta?</div></div>
+    <div class="chips" id="chips"></div>
+    <form class="composer" id="cf"><label class="sr" for="cq">Skriv en fråga</label><input class="field" id="cq" placeholder="Skriv en fråga…" autocomplete="off"><button class="btn" type="submit" aria-label="Skicka"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
+  </section>`;
+  const ch = $('#ch'), chips = $('#chips');
+  const add = (cls, text, anim) => { const m = document.createElement('div'); m.className = 'msg ' + cls; ch.appendChild(m); if (anim) type(m, text, () => m.scrollIntoView({ block: 'nearest', behavior: 'smooth' })); else m.textContent = text; m.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
+  S.chat.forEach(([q, a]) => { add('me', q); add('ai', a); });
+  const ask = (q, a) => { S.chat.push([q, a]); add('me', q); add('ai', a, true); drawChips(); };
+  function drawChips() {
+    const asked = new Set(S.chat.map((c) => c[0]));
+    chips.innerHTML = d.chat.filter((c) => !asked.has(c[0])).map((c) => `<button type="button">${esc(c[0])}</button>`).join('');
+    chips.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { const c = d.chat.find((x) => x[0] === b.textContent); ask(c[0], c[1]); }));
+  }
+  drawChips();
+  $('#cf').addEventListener('submit', (e) => { e.preventDefault(); const q = $('#cq').value.trim(); if (!q) return; $('#cq').value = '';
+    ask(q, 'Bra fråga! I den riktiga appen svarar jag på allt om ert företag, utifrån era recensioner, era siffror och grannarna. I demon kan jag svara på förslagen nedan.'); });
+}
+
+// ---------- Marknad (Pro) ----------
+function mkt() {
+  const d = D();
+  $('#main').innerHTML = `<section class="screen" aria-labelledby="h">
+    <h1 id="h">Marknad</h1>
+    <p class="sub">Guestwise gör inlägg, nyhetsbrev och förbättringar av er hemsida. Du godkänner.</p>
+    <div class="card"><div class="ch"><h2>Instagram-inlägg</h2><span class="meta">torsdag 08:00</span></div>
+      <div class="post"><div class="ph"><img src="${MARK}" alt="" width="26" height="26">${esc(S.name.toLowerCase().replace(/\s+/g, ''))}</div>
+        <div class="pic"><div><q>${esc(d.quote)}</q><small>${esc(d.quoteBy)} · ★★★★★ på Google</small></div></div>
+        <p class="cap">${esc(d.post)}</p></div>
+      <div class="acts" style="margin-top:12px">${S.done.has('post') ? '<span class="done-tag">✓ Schemalagt torsdag 08:00</span>' : '<button class="btn sm" type="button" data-do="post">Godkänn och schemalägg</button>'}</div>
+    </div>
+    <div class="card"><div class="ch"><h2>Nyhetsbrev</h2><span class="meta num">${SUBSCRIBERS} ${d.guest}</span></div>
+      <div class="mail"><p class="subj">${esc(d.mailSubj)}</p>${esc(fill(d.mail))}</div>
+      <div class="acts" style="margin-top:12px">${S.done.has('mail') ? '<span class="done-tag">✓ Skickat</span>' : `<button class="btn sm" type="button" data-do="mail">Skicka till ${SUBSCRIBERS}</button>`}</div>
+    </div>
+    <div class="card"><div class="ch"><h2>Hemsidan</h2><span class="meta">3 förslag</span></div>
+      <ul class="fix">${WEB.map((w, i) => `<li><span>${esc(w[0])}<small>${esc(w[1])}</small></span>${S.done.has('w' + i) ? '<span class="done-tag">✓ Klart</span>' : `<button class="btn ghost sm" type="button" data-do="w${i}">Fixa</button>`}</li>`).join('')}</ul>
+    </div>
+    <div class="card"><div class="ch"><h2>Ert NFC-kort</h2></div>
+      <div class="nfc"><svg class="w" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8a6 6 0 0 1 0 8M11.5 5.5a10 10 0 0 1 0 13M4.5 10.5a2 2 0 0 1 0 3"/></svg><span class="s" aria-hidden="true">★★★★★</span><div><strong>Gillade du besöket?<br>Blippa här.</strong><small>${esc(S.name)} · Google-recension på 10 sekunder</small></div></div>
+      <p class="fine" style="margin-top:10px">Gästen håller mobilen mot kortet och hamnar direkt på er recensionssida. Ingen app, inget letande.</p>
+    </div>
+  </section>`;
+  const MSG = { post: 'Inlägget är schemalagt', mail: `Skickat till ${SUBSCRIBERS} ${d.guest}`, w0: 'Öppettiderna är uppdaterade', w1: 'Recensionerna visas på hemsidan', w2: 'Knappen är tillagd' };
+  $('#main').querySelectorAll('[data-do]').forEach((b) => b.addEventListener('click', () => { S.done.add(b.dataset.do); toast(MSG[b.dataset.do]); mkt(); }));
+}
+
+// ---------- lead sheet ----------
+function lead() {
+  const prev = document.activeElement;
+  const scrim = document.createElement('div'); scrim.className = 'scrim';
+  const sh = document.createElement('div'); sh.className = 'sheet'; sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true'); sh.setAttribute('aria-labelledby', 'lh');
+  sh.innerHTML = `<div class="grab" aria-hidden="true"></div>
+    <div data-form>
+      <h2 id="lh">Vill ni vara med från start?</h2>
+      <p class="fine" style="margin-top:6px">Vi lanserar våren 2027. Lämna era uppgifter så bokar vi en visning med era egna recensioner.</p>
+      <div class="plans num">
+        <div><strong>Bas</strong><b>299 kr/mån</b><small>Bevakning av recensioner, veckorapport</small></div>
+        <div><strong>Tillväxt</strong><b>599 kr/mån</b><small>+ svarsutkast, grannarna, rådgivare i chatt</small></div>
+        <div class="on"><strong>Pro, det ni just såg</strong><b>1 199 kr/mån</b><small>+ nyhetsbrev, sociala medier, hemsidan</small></div>
+      </div>
+      <p class="fine" style="margin-top:8px">Ingen bindningstid. Exklusive moms.</p>
+      <form novalidate>
+        <label class="sr" for="l1">Företag</label><input class="field" id="l1" name="biz" required maxlength="80" autocomplete="organization" value="${esc(S.name)}" placeholder="Företag">
+        <label class="sr" for="l2">Ditt namn</label><input class="field" id="l2" name="who" maxlength="60" autocomplete="name" placeholder="Ditt namn…">
+        <label class="sr" for="l3">Telefon</label><input class="field" id="l3" name="phone" type="tel" maxlength="30" autocomplete="tel" placeholder="Telefon, t.ex. 070-123 45 67">
+        <label class="sr" for="l4">E-post</label><input class="field" id="l4" name="email" type="email" maxlength="120" autocomplete="email" spellcheck="false" placeholder="E-post…">
+        <label class="sr" for="l5">Anteckning</label><textarea class="field" id="l5" name="note" maxlength="400" placeholder="Bästa tid att höras, intresserad av plan…"></textarea>
+        <input class="hp" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <p class="ferr" hidden></p>
+        <button class="btn hot wide" type="submit">Boka visning</button>
+        <button class="btn ghost wide" type="button" data-close>Stäng</button>
+      </form>
+    </div>`;
+  document.body.append(scrim, sh);
+  const close = () => { scrim.remove(); sh.remove(); document.removeEventListener('keydown', onKey); prev && prev.focus(); };
+  const onKey = (e) => { if (e.key === 'Escape') close(); };
+  document.addEventListener('keydown', onKey);
+  scrim.addEventListener('click', close); sh.querySelector('[data-close]').addEventListener('click', close);
+  const f = sh.querySelector('form'), err = sh.querySelector('.ferr'), btn = f.querySelector('[type=submit]');
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault(); err.hidden = true;
+    const biz = f.biz.value.trim(), phone = f.phone.value.trim(), email = f.email.value.trim();
+    if (!biz) { f.biz.focus(); err.textContent = 'Skriv företagets namn.'; err.hidden = false; return; }
+    if (!phone && !email) { f.phone.focus(); err.textContent = 'Skriv telefon eller e-post så vi kan höra av oss.'; err.hidden = false; return; }
+    if (email && !f.email.checkValidity()) { f.email.focus(); err.textContent = 'Kolla e-postadressen.'; err.hidden = false; return; }
+    if (f.botcheck.value) return;
+    btn.disabled = true; btn.textContent = 'Skickar…';
+    try {
+      const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({
+        access_key: FORM_KEY, subject: 'Lead från demon: ' + biz.slice(0, 80), from_name: 'Guestwise demo',
+        'Företag': biz, 'Namn': f.who.value.trim() || '–', 'Telefon': phone || '–', 'E-post': email || '–', 'Bransch': D().label, 'Anteckning': f.note.value.trim() || '–', ...(email ? { replyto: email } : {}) }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || j.success === false) throw new Error(j.message || r.status);
+      sh.querySelector('[data-form]').innerHTML = `<div class="thanks"><span class="ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><h2 id="lh">Tack, ${esc(biz)}!</h2><p class="fine">Vi hör av oss inom ett par dagar och bokar en tid.</p><button class="btn wide" type="button" data-close>Klar</button></div>`;
+      sh.querySelector('[data-close]').addEventListener('click', close); say('Skickat. Tack!');
+    } catch (x) { err.textContent = 'Kunde inte skicka. Kolla nätet, eller skriv ner uppgifterna och försök igen.'; err.hidden = false; btn.disabled = false; btn.textContent = 'Boka visning'; }
+  });
+}
+
+start();
+})();
+</script>
+</body>
+</html>
