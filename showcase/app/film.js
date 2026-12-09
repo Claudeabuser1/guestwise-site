@@ -226,10 +226,10 @@ const SCENES = {
   race: {
     dur: 15, tab: 'ins',
     nAt(t) { // reviews at time t: ~3 a week via the card, then it just keeps climbing
-      const m = Math.max(0, (t - .8) / .7), lin = this.n0 + 13 * m, mTop = (this.mx - this.n0) / 13;
+      const m = Math.max(0, (t - .8) / .55), lin = this.n0 + 13 * m, mTop = (this.mx - this.n0) / 13;
       return lin <= this.mx ? lin : this.mx + (lin - this.mx) * (1 + Math.pow(m - mTop, 1.6) * .5);
     },
-    tAt(n) { return .8 + (n - this.n0) / 13 * .7; },
+    tAt(n) { return .8 + (n - this.n0) / 13 * .55; },
     setup() {
       this.rows = $$('[data-race]').map((el) => ({ el, n: +$('[data-rn]', el).textContent, me: el.classList.contains('me') }));
       this.me = this.rows.find((r) => r.me); this.others = this.rows.filter((r) => !r.me);
@@ -270,10 +270,10 @@ const SCENES = {
       this.stars = $$('[data-star]', ov).map((el, i) => ({ el, a: Math.PI * (.5 + i / 11), d: 120 + (i * 37) % 160 }));
     },
     at(t) {
-      const tc = Math.min(t, this.hit), n = Math.round(this.nAt(tc));
+      const n = Math.round(this.nAt(t)); // the count never stops, even after the crack
       this.num.textContent = n.toLocaleString('sv-SE');
       this.f.style.width = Math.min(this.maxPct, n / this.mx * 100).toFixed(2) + '%';
-      this.meta.textContent = this.fmt.format(new Date(2026, 11 + Math.floor(Math.max(0, (tc - .8) / .7)), 1));
+      this.meta.textContent = this.fmt.format(new Date(2026, 11 + Math.floor(Math.max(0, (t - .8) / .55)), 1));
       // move up one place each time you pass someone
       let up = 0;
       this.others.forEach((r, i) => {
