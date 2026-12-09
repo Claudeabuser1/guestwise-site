@@ -14,7 +14,7 @@ const ease = (x) => { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow
 const span = (t, a, b) => clamp((t - a) / (b - a));       // linear 0..1 between a and b (seconds)
 const eo = (t, a, b) => 1 - Math.pow(1 - span(t, a, b), 3); // ease-out
 const phone = () => innerWidth <= 720;
-const typed = (text, t, a, cps = 34) => text.slice(0, Math.max(0, Math.floor((t - a) * cps)));
+const typed = (text, t, a, cps = 34) => [...text].slice(0, Math.max(0, Math.floor((t - a) * cps))).join(''); // by character, so emoji never split
 document.documentElement.classList.add('film');
 const st = document.createElement('style');
 st.textContent = `html.film *, html.film *::before, html.film *::after { transition: none !important; animation: none !important; }
@@ -72,14 +72,26 @@ const SCENES = {
       this.waitAt = [this.T[0].b, this.T[3].b];
       this.logEls = $$('[data-log]');
       this.hero = S.reviews.find((r) => !r.pub);
-      // &chart=1 (sales presentation): the waiting card becomes this week's progress; a bar rises each time a job finishes
+      // &chart=1 (sales presentation): the waiting card becomes a chart of reviews on Google, climbing steadily
+      // while the agent works. 14 → 38 over 8 weeks (12 per 4 weeks via the card, as in NFC_REVIEWS).
       const sec = Q.get('chart') && $('[aria-labelledby="w-h"]');
       if (sec) {
-        const NEW = [1, 2, 4, 5]; // new reviews per week, sums to NFC_REVIEWS (12)
-        sec.innerHTML = `<div class="ch"><h2 id="w-h">Senaste 4 veckorna</h2><span class="meta">nya recensioner på Google</span></div>
-          <p class="big num">+<span data-plus>0</span> <i>recensioner · snitt ${GW.st().avg} ★</i></p>
-          <div class="colsx num" style="height:250px">${WEEKS.map((x, i) => `<div><b data-cb>0</b><i data-ci style="height:${Math.round(NEW[i] / 5 * 82)}%;transform:scaleY(0)"></i>${x[0]}</div>`).join('')}</div>`;
-        this.chart = { NEW, bars: $$('[data-ci]', sec), nums: $$('[data-cb]', sec), plus: $('[data-plus]', sec), fin: this.T.map((x) => x.b).sort((a, b) => a - b) };
+        const N = 48, V = [];
+        for (let i = 0; i < N; i++) V.push(14 + 24 * Math.pow(i / (N - 1), 1.15) + Math.sin(i * 1.3) * .25);
+        for (let i = 1; i < N; i++) V[i] = Math.max(V[i], V[i - 1]);
+        V[N - 1] = 38;
+        const W = 600, H = 230, y = (v) => H - 12 - (v - 10) / 30 * (H - 24), x = (i) => i / (N - 1) * W;
+        const line = V.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join('');
+        sec.innerHTML = `<div class="ch"><h2 id="w-h">Recensioner på Google</h2><span class="meta">senaste 8 veckorna</span></div>
+          <p class="big num"><span data-tot>14</span> <i>recensioner · <span data-plus>+0</span> på 8 veckor</i></p>
+          <svg viewBox="0 0 ${W} ${H}" style="display:block;width:100%;height:250px;margin-top:14px;overflow:visible" aria-hidden="true">
+            <defs><linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".32"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient>
+              <clipPath id="fc"><rect data-clip x="-4" y="-20" width="0" height="${H + 40}"/></clipPath></defs>
+            ${[10, 20, 30, 40].map((v) => `<line x1="0" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/>`).join('')}
+            <g clip-path="url(#fc)"><path d="${line}L${W} ${H}L0 ${H}Z" fill="url(#fg)"/><path d="${line}" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g>
+            <circle data-dot r="6" fill="var(--accent)" stroke="var(--surface)" stroke-width="3"/>
+          </svg>`;
+        this.chart = { V, x, y, W, clip: $('[data-clip]', sec), dot: $('[data-dot]', sec), tot: $('[data-tot]', sec), plus: $('[data-plus]', sec) };
         this.hero = null;
       }
     },
@@ -103,12 +115,12 @@ const SCENES = {
       // the waiting count and the hero reply follow the review job
       const wc = $('[data-wcount]'); if (wc) wc.textContent = (t >= this.waitAt[0] ? 3 : 0) + (t >= this.waitAt[1] ? 2 : 0);
       if (this.chart) {
-        const c = this.chart; let sum = 0;
-        c.bars.forEach((bar, i) => {
-          const k = ease(span(t, c.fin[i] + 1.4, c.fin[i] + 2.3)), n = Math.round(c.NEW[i] * k);
-          bar.style.transform = `scaleY(${k.toFixed(4)})`; c.nums[i].textContent = n; sum += n;
-        });
-        c.plus.textContent = sum;
+        // a slow, steady climb from when the camera reaches the chart
+        const c = this.chart, p = span(t, 6.6, 11.6), f = p * (c.V.length - 1), i = Math.floor(f), j = Math.min(i + 1, c.V.length - 1);
+        const v = c.V[i] + (c.V[j] - c.V[i]) * (f - i);
+        c.clip.setAttribute('width', (p * c.W + 4).toFixed(1));
+        c.dot.setAttribute('cx', (p * c.W).toFixed(1)); c.dot.setAttribute('cy', c.y(v).toFixed(1));
+        c.tot.textContent = Math.round(v); c.plus.textContent = '+' + (Math.round(v) - 14);
       }
       const R = this.T[0], hero = $('#hero-rev');
       if (hero && this.hero) {
@@ -189,6 +201,7 @@ const SCENES = {
       this.qa = d.chat[ai];
       this.chip = $(`[data-chip="${ai}"]`);
       const ch = $('#ch');
+      if (Q.get('ask')) { const g = $('.msg.ai', ch); if (g && !g.textContent.includes('👋')) g.textContent = g.textContent.replace('!', '! 👋'); }
       this.q = document.createElement('div'); this.q.className = 'msg me'; this.q.textContent = this.qa[0];
       this.a = document.createElement('div'); this.a.className = 'msg ai';
       ch.append(this.q, this.a);
@@ -208,35 +221,82 @@ const SCENES = {
     }
   },
 
-  // Race (sales presentation): your bar climbs at a steady pace past every neighbour while the months tick by,
-  // then breaks out of the card and keeps going
+  // Race (sales presentation): your bar climbs at a steady pace while the months tick by and moves up past each
+  // neighbour, then breaks out of the card, runs to the edge of the screen and cracks it. Then the loop starts over.
   race: {
-    dur: 13, tab: 'ins',
+    dur: 15, tab: 'ins',
+    nAt(t) { // reviews at time t: ~3 a week via the card, then it just keeps climbing
+      const m = Math.max(0, (t - .8) / .7), lin = this.n0 + 13 * m, mTop = (this.mx - this.n0) / 13;
+      return lin <= this.mx ? lin : this.mx + (lin - this.mx) * (1 + Math.pow(m - mTop, 1.6) * .5);
+    },
+    tAt(n) { return .8 + (n - this.n0) / 13 * .7; },
     setup() {
       this.rows = $$('[data-race]').map((el) => ({ el, n: +$('[data-rn]', el).textContent, me: el.classList.contains('me') }));
-      this.me = this.rows.find((r) => r.me);
+      this.me = this.rows.find((r) => r.me); this.others = this.rows.filter((r) => !r.me);
       this.f = $('[data-rf]', this.me.el); this.num = $('[data-rn]', this.me.el);
       this.mx = Math.max(...this.rows.map((r) => r.n)); this.n0 = this.me.n;
       this.card = this.me.el.closest('.card');
       [this.card, $('.tk', this.me.el), this.f.closest('.race')].forEach((el) => { el.style.overflow = 'visible'; });
       this.card.style.position = 'relative'; this.card.style.zIndex = '2';
+      this.me.el.style.position = 'relative'; this.me.el.style.zIndex = '1';
+      const top0 = this.rows[0].el.getBoundingClientRect().top;
+      this.rowH = this.rows[1].el.getBoundingClientRect().top - top0;
       this.meta = $('.meta', this.card); this.gap = $('.gapline', this.card); this.gapHTML = this.gap.innerHTML;
       this.fmt = new Intl.DateTimeFormat('sv-SE', { month: 'long', year: 'numeric' });
+      this.passAt = this.others.map((r) => this.tAt(r.n));
+      // when does the bar hit the right edge of the screen?
+      const tk = $('.tk', this.me.el).getBoundingClientRect();
+      this.maxPct = (innerWidth - 4 - tk.left) / tk.width * 100;
+      this.hit = 20;
+      for (let t = 0; t < 20; t += .01) if (this.nAt(t) / this.mx * 100 >= this.maxPct) { this.hit = t; break; }
+      this.dur = Math.ceil(this.hit + 2.2);
+      // the crack: jagged lines from the impact point, stars flying out, a quick flash
+      const X = innerWidth - 2, Y = tk.top + tk.height / 2 - this.others.length * this.rowH;
+      let lines = '';
+      for (let i = 0; i < 9; i++) {
+        const ang = Math.PI * (.55 + i * .9 / 8), len = 140 + 260 * Math.abs(Math.sin(i * 2.3 + 1));
+        let px = X, py = Y, d = `M${X} ${Y}`;
+        for (let k = 1; k <= 4; k++) { const r = len * k / 4, j = Math.sin(i * 7 + k * 3) * .22; px = X + Math.cos(ang + j) * r; py = Y - Math.sin(ang + j) * r * (i % 2 ? 1 : -1); d += `L${px.toFixed(1)} ${py.toFixed(1)}`; }
+        lines += `<path d="${d}" pathLength="1"/>`;
+      }
+      const ov = document.createElement('div');
+      ov.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:60;opacity:0';
+      ov.innerHTML = `<div data-fl style="position:absolute;inset:0;background:#fff;opacity:0"></div>
+        <svg width="100%" height="100%" style="position:absolute;inset:0;overflow:visible"><g data-cr fill="none" stroke="#f3f2f0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 1">${lines}</g>
+        <circle cx="${X}" cy="${Y}" r="16" fill="#f3f2f0"/></svg>
+        ${Array.from({ length: 12 }, (_, i) => `<span data-star style="position:absolute;left:${X}px;top:${Y}px;font-size:${18 + (i % 3) * 8}px;color:${i % 2 ? 'var(--accent)' : '#f2c94c'};line-height:1;margin:-12px 0 0 -12px">★</span>`).join('')}`;
+      document.body.appendChild(ov);
+      this.ov = ov; this.cracks = $$('[data-cr] path', ov); this.fl = $('[data-fl]', ov);
+      this.stars = $$('[data-star]', ov).map((el, i) => ({ el, a: Math.PI * (.5 + i / 11), d: 120 + (i * 37) % 160 }));
     },
     at(t) {
-      const perMonth = 13, sec = .55, m = Math.max(0, (t - .8) / sec);   // ~3 reviews a week via the card
-      let n = this.n0 + perMonth * m;
-      const top = this.mx, mTop = (top - this.n0) / perMonth;
-      if (n > top) n = top + (n - top) * (1 + Math.pow(m - mTop, 1.6) * .9); // past everyone: it just keeps climbing
-      n = Math.round(n);
+      const tc = Math.min(t, this.hit), n = Math.round(this.nAt(tc));
       this.num.textContent = n.toLocaleString('sv-SE');
-      this.f.style.width = (n / this.mx * 100).toFixed(2) + '%';
-      this.meta.textContent = this.fmt.format(new Date(2026, 11 + Math.floor(m), 1));
-      const passed = this.rows.filter((r) => !r.me && n > r.n);
-      this.rows.forEach((r) => { if (!r.me) r.el.style.opacity = n > r.n ? '.45' : '1'; });
-      const last = passed.sort((a, b) => b.n - a.n)[0];
-      this.gap.innerHTML = !last ? this.gapHTML : passed.length === this.rows.length - 1
-        ? '<b>Ni har gått om alla grannar.</b> Och det slutar inte där.' : `<b>Ni har gått om ${GW.esc($('span', last.el).textContent)}.</b>`;
+      this.f.style.width = Math.min(this.maxPct, n / this.mx * 100).toFixed(2) + '%';
+      this.meta.textContent = this.fmt.format(new Date(2026, 11 + Math.floor(Math.max(0, (tc - .8) / .7)), 1));
+      // move up one place each time you pass someone
+      let up = 0;
+      this.others.forEach((r, i) => {
+        const k = eo(t, this.passAt[i], this.passAt[i] + .45); up += k;
+        r.el.style.transform = `translateY(${(k * this.rowH).toFixed(2)}px)`;
+        r.el.style.opacity = n > r.n ? '.45' : '1';
+      });
+      this.me.el.style.transform = `translateY(${(-up * this.rowH).toFixed(2)}px)`;
+      const passed = this.others.filter((r) => n > r.n);
+      this.gap.innerHTML = !passed.length ? this.gapHTML : passed.length === this.others.length
+        ? '<b>Ni har gått om alla grannar.</b> Och det slutar inte där.' : `<b>Ni har gått om ${GW.esc($('span', passed[passed.length - 1].el).textContent)}.</b>`;
+      // the crack
+      const h = t - this.hit;
+      this.ov.style.opacity = h >= 0 ? '1' : '0';
+      if (h >= 0) {
+        this.fl.style.opacity = String(.3 * (1 - span(h, 0, .3)));
+        this.cracks.forEach((p, i) => { p.style.strokeDashoffset = String(1 - eo(h, i * .02, .3 + i * .02)); });
+        this.stars.forEach((s) => {
+          const k = eo(h, 0, 1), dx = Math.cos(s.a) * s.d * k, dy = -Math.sin(s.a) * s.d * k;
+          s.el.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) rotate(${(k * 180).toFixed(0)}deg)`;
+          s.el.style.opacity = String(1 - span(h, .7, 1.4));
+        });
+      }
     }
   },
 

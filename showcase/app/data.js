@@ -87,10 +87,10 @@ const WEB = [
 
 // "Vad ska jag göra den här veckan?" (used by the sales presentation's advisor scene: ?film=advisor&ask=3)
 Object.entries({
-  kafe: 'Tre saker, tio minuter. Godkänn de 3 svaren som väntar. Sätt in en extra person 11–14 på lördag, väntetiden är er enda tydliga klagan. Och posta inlägget om Saras kanelbulle på torsdag morgon. Resten sköter jag.',
-  rest: 'Tre saker, tio minuter. Godkänn de 3 svaren som väntar. Ta färre bord per sittning på fredag, väntetiden är er vanligaste klagan. Och posta inlägget om Lisas fisksoppa på torsdag. Resten sköter jag.',
-  salong: 'Tre saker, tio minuter. Godkänn de 3 svaren som väntar. Lägg 10 minuter extra mellan bokningarna efter 14, förseningarna är er enda tydliga klagan. Och posta Majas recension på torsdag. Resten sköter jag.',
-  bageri: 'Tre saker, tio minuter. Godkänn de 3 svaren som väntar. Baka en extra sats bullar på lördag, slutsålt är er vanligaste klagan. Och posta Evas recension om surdegsbrödet på torsdag. Resten sköter jag.'
+  kafe: 'Tre saker, tio minuter. Godkänn de 3 svaren som väntar. Sätt in en extra person 11–14 på lördag, väntetiden är er enda tydliga klagan. Och posta inlägget om Saras kanelbulle på torsdag morgon. Resten sköter jag 😊',
+  rest: 'Tre saker, tio minuter. Godkänn de 3 svaren som väntar. Ta färre bord per sittning på fredag, väntetiden är er vanligaste klagan. Och posta inlägget om Lisas fisksoppa på torsdag. Resten sköter jag 😊',
+  salong: 'Tre saker, tio minuter. Godkänn de 3 svaren som väntar. Lägg 10 minuter extra mellan bokningarna efter 14, förseningarna är er enda tydliga klagan. Och posta Majas recension på torsdag. Resten sköter jag 😊',
+  bageri: 'Tre saker, tio minuter. Godkänn de 3 svaren som väntar. Baka en extra sats bullar på lördag, slutsålt är er vanligaste klagan. Och posta Evas recension om surdegsbrödet på torsdag. Resten sköter jag 😊'
 }).forEach(([k, a]) => T[k].chat.push(['Vad ska jag göra den här veckan?', a]));
 
 // the agent's morning shift, built from each business's own data

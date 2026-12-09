@@ -88,6 +88,7 @@ h1, h2 { font-weight: 600; letter-spacing: -.045em; line-height: 1.02; text-wrap
 .prob h1 { font-size: 96px; letter-spacing: -.055em; }
 .sol { margin-top: 56px; font-size: 64px; font-weight: 600; letter-spacing: -.04em; color: var(--accent); }
 .sol .arr { display: inline-block; }
+.slide.on .offer .nudge { display: inline-block; color: var(--accent); animation: nudge 1.2s ease-in-out 2s infinite; }
 .slide.on .sol .arr { animation: nudge 1.2s ease-in-out 3.4s infinite; }
 @keyframes nudge { 50% { transform: translateX(22px); } }
 .prob h1 + h1 { margin-top: 18px; }
@@ -274,9 +275,9 @@ const SLIDES = [
       <p class="sol a" style="--d:2.6">Vi har lösningen <span class="arr" aria-hidden="true">→</span></p>
     </div>` },
 
-  { id: 'agent', title: 'En AI-konsult', scene: 'agent', q: '&pace=2&chart=1', cam: [[0, null, 1], [1.6, null, 1], [2.8, '.agent', 1.45], [6.6, '.agent', 1.45], [7.6, '[aria-labelledby="w-h"]', 1.55], [11.6, '[aria-labelledby="w-h"]', 1.55], [12.8, null, 1]], note: '”Guestwise är en AI-konsult. Varje morgon läser den era recensioner, skriver svar, jämför er med grannarna och skriver en rapport. Du ser bara resultatet.”',
-    h: 'En <em>AI-konsult</em> för ditt företag.' },
-  { id: 'review', title: 'Svar på recensioner', scene: 'review', cam: [[0, null, 1], [1, null, 1], [2, '[data-detail] [data-reply]', 1.7], [5.2, '[data-detail] [data-reply]', 1.7], [6, '#cursor', 1.7], [9, '#cursor', 1.7], [10.2, null, 1]], note: '”Ett personligt svar på gästens språk, om det de faktiskt skrev. Du trycker bara Godkänn. Kanske en minut om dagen.”',
+  { id: 'agent', title: 'En AI-assistent', scene: 'agent', q: '&pace=2&chart=1', cam: [[0, null, 1], [1.6, null, 1], [2.8, '.agent', 1.45], [6.6, '.agent', 1.45], [7.6, '[aria-labelledby="w-h"]', 1.55], [11.6, '[aria-labelledby="w-h"]', 1.55], [12.8, null, 1]], note: '”Guestwise är en AI-assistent. Varje morgon läser den era recensioner, skriver svar, jämför er med grannarna och skriver en rapport. Du ser bara resultatet.”',
+    h: 'En <em>AI-assistent</em> för ditt företag.' },
+  { id: 'review', title: 'Svar på recensioner', scene: 'review', cam: [[0, null, 1], [1, null, 1], [2, '[data-detail] [data-reply]', 1.7], [9.4, '[data-detail] [data-reply]', 1.7], [10.4, null, 1]], note: '”Ett personligt svar på gästens språk, om det de faktiskt skrev. Du trycker bara Godkänn. Kanske en minut om dagen.”',
     h: 'Svarar på varje recension. <em>Du trycker bara Godkänn.</em>' },
 
   { id: 'nfc', title: 'NFC-kortet', note: '”Kortet står vid kassan. Gästen blippar med mobilen och hamnar direkt på er recensionssida. Inget letande.”', html: () => `${GLOW}
@@ -291,7 +292,7 @@ const SLIDES = [
       </div></div>
     </div>` },
 
-  { id: 'neighbours', title: 'Gå om grannen', scene: 'race', cam: [[0, null, 1], [1, null, 1], [2, '[aria-labelledby="nb2"]', 1.4], [7.6, '[aria-labelledby="nb2"]', 1.4], [9, null, 1]], note: '”Vi visar exakt hur många recensioner som fattas för att gå om grannen, och med kortet går det fort.”',
+  { id: 'neighbours', title: 'Gå om grannen', scene: 'race', cam: [[0, null, 1], [1, null, 1], [1.8, '[aria-labelledby="nb2"]', 1.4], [10.3, '[aria-labelledby="nb2"]', 1.4], [11.3, null, 1]], note: '”Vi visar exakt hur många recensioner som fattas för att gå om grannen, och med kortet går det fort.”',
     h: '<em>Gå om grannen.</em> Och sen alla andra.' },
   { id: 'report', title: 'Veckorapport', scene: 'report', q: '&big=1', cam: [[0, null, 1], [1.4, null, 1], [2.4, '[aria-labelledby="rp"]', 1.15], [8.6, '[aria-labelledby="rp"]', 1.15], [9.6, null, 1]], note: '”Varje måndag får du en kort rapport: vad gästerna gillar, vad de klagar på och en sak att göra den här veckan.”',
     h: 'Varje måndag: <em>vad gästerna tycker.</em>' },
@@ -300,7 +301,7 @@ const SLIDES = [
 
   { id: 'offer', title: 'Erbjudandet', note: '”Vi lanserar våren 2027. Står ni på väntelistan får ni första månaden gratis, och ingen bindningstid.”', html: () => `${GLOW}
     <div class="offer">
-      <h1 class="a" style="--d:.2">Ansök nu.</h1>
+      <h1 class="a" style="--d:.2">Ansök nu <span class="arr nudge" aria-hidden="true">→</span></h1>
       <h1 class="a" style="--d:1"><em>Få första månaden gratis.</em></h1>
       <p class="sub a" style="--d:2">Gäller alla som står på väntelistan när vi lanserar våren 2027.</p>
       <ul class="a" style="--d:2.8"><li>Ingen bindningstid</li><li>Inget publiceras utan ditt ok</li><li>NFC-kortet vid kassan</li></ul>
