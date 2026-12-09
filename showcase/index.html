@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0e0d0c">
+<title>Guestwise · Visning</title>
+<link rel="icon" href="../logo/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: "Inter Tight"; font-weight: 400 600; font-display: swap; src: url(../fonts/inter-tight-latin.woff2) format("woff2"); }
+:root {
+  --ground: #0e0d0c; --surface: #181716; --raised: #252321; --rule: #2a2826;
+  --text: #f3f2f0; --muted: #b4b1ab; --faint: #8f8b84;
+  --accent: #ff6a3d; --rose: #ff8fb1; --peach: #ffc49b; --lilac: #b9a7ff; --sky: #8fc3ff;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; background: #000; overflow: hidden; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+body { font-family: "Inter Tight", system-ui, -apple-system, sans-serif; color: var(--text); -webkit-font-smoothing: antialiased; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* the 16:9 stage, scaled to the window like a video */
+#stage { position: absolute; left: 50%; top: 50%; width: 1600px; height: 900px; transform: translate(-50%, -50%) scale(var(--k, 1)); background: var(--ground); overflow: hidden; }
+.slide { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity .45s var(--ease), visibility 0s .45s; }
+.slide.cur { opacity: 1; visibility: visible; transition: opacity .45s var(--ease); }
+
+/* soft brand light behind each slide */
+.glow { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.glow i { position: absolute; border-radius: 50%; background: radial-gradient(closest-side, var(--c), transparent); opacity: .16; filter: blur(10px); }
+.glow i:nth-child(1) { --c: var(--lilac); width: 900px; height: 640px; left: -260px; top: -240px; }
+.glow i:nth-child(2) { --c: var(--sky); width: 760px; height: 560px; right: -240px; bottom: -280px; }
+.slide.on .glow i { animation: drift 14s ease-in-out infinite alternate; }
+.slide.on .glow i:nth-child(2) { animation-duration: 17s; }
+@keyframes drift { to { transform: translate(60px, 40px) scale(1.08); } }
+
+/* kinetic text: .a rises in when the slide starts, delay from --d (seconds) */
+.a { opacity: 0; }
+.slide.on .a { animation: rise .9s var(--ease) both; animation-delay: calc(var(--d, 0) * 1s); }
+.slide.on .a.out { animation: rise .9s var(--ease) both, fade .5s var(--ease) forwards; animation-delay: calc(var(--d, 0) * 1s), calc(var(--o) * 1s); }
+@keyframes rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+@keyframes fade { to { opacity: .28; } }
+
+h1, h2 { font-weight: 600; letter-spacing: -.045em; line-height: 1.02; text-wrap: balance; }
+.hl { position: absolute; left: 160px; top: 52px; font-size: 52px; }
+.hl em { font-style: normal; color: var(--accent); }
+.sub { color: var(--muted); font-size: 24px; letter-spacing: -.01em; line-height: 1.35; }
+
+/* dashboard slides: the real app plays in a window */
+.win { position: absolute; left: 160px; top: 150px; width: 1280px; height: 720px; border-radius: 22px; overflow: hidden; background: var(--ground); box-shadow: 0 0 0 1px var(--rule), 0 40px 120px rgba(0, 0, 0, .6); }
+.slide.on .win { animation: up 1s var(--ease) .35s both; }
+@keyframes up { from { opacity: 0; transform: translateY(60px) scale(.97); } to { opacity: 1; transform: none; } }
+.push { width: 1280px; height: 720px; }
+.cam { width: 1440px; height: 810px; transform-origin: 0 0; transform: scale(.88889); }
+.cam iframe { width: 1440px; height: 810px; border: 0; display: block; pointer-events: none; background: var(--ground); }
+
+/* 1 · hook */
+.maps { position: absolute; left: 120px; top: 120px; width: 600px; height: 660px; border-radius: 26px; background: var(--surface); box-shadow: 0 0 0 1px var(--rule), 0 40px 120px rgba(0, 0, 0, .5); padding: 26px; overflow: hidden; }
+.search { height: 58px; border-radius: 29px; background: var(--raised); display: flex; align-items: center; gap: 14px; padding: 0 22px; font-size: 21px; }
+.search svg { width: 22px; height: 22px; stroke: var(--muted); fill: none; stroke-width: 2; flex: none; }
+.place { margin-top: 18px; padding: 22px; border-radius: 18px; display: grid; grid-template-columns: 1fr auto; gap: 6px 14px; transition: background .3s, opacity .4s, transform .3s; }
+.place b { font-size: 25px; font-weight: 600; letter-spacing: -.02em; }
+.place .r { grid-column: 1; display: flex; align-items: center; gap: 8px; font-size: 19px; color: var(--muted); }
+.place .r strong { color: var(--text); font-weight: 600; }
+.place .st { color: var(--accent); letter-spacing: 1px; }
+.place .dist { grid-row: 1 / 3; grid-column: 2; align-self: center; color: var(--faint); font-size: 17px; }
+.place.pick { background: var(--raised); transform: scale(1.02); }
+.place.dim { opacity: .45; }
+.place .tag { display: inline-block; margin-left: 10px; padding: 2px 10px; border-radius: 99px; background: rgba(255, 106, 61, .16); color: var(--accent); font-size: 14px; font-weight: 600; vertical-align: 4px; }
+.mapbg { position: absolute; left: 0; right: 0; bottom: 0; height: 290px; border-top: 1px solid var(--rule); background: #141312; }
+.mapbg svg { width: 100%; height: 100%; }
+.finger { position: absolute; width: 46px; height: 46px; border-radius: 50%; background: rgba(243, 242, 240, .9); box-shadow: 0 6px 24px rgba(0, 0, 0, .5); left: 0; top: 0; transform: translate(640px, 760px); opacity: 0; }
+.finger::after { content: ""; position: absolute; inset: -14px; border-radius: 50%; border: 2px solid rgba(243, 242, 240, .8); opacity: 0; }
+.finger.tap::after { animation: ring .6s var(--ease); }
+@keyframes ring { from { opacity: 1; transform: scale(.5); } to { opacity: 0; transform: scale(1.3); } }
+.hook-t { position: absolute; left: 820px; top: 250px; width: 680px; }
+.hook-t h1 { font-size: 76px; }
+.hook-t h1 span { display: block; }
+.hook-t h1 .m { color: var(--muted); }
+.hook-t .sub { margin-top: 34px; font-size: 28px; }
+
+/* 2 · problem */
+.prob { position: absolute; left: 160px; top: 150px; }
+.prob h1 { font-size: 112px; letter-spacing: -.055em; }
+.prob h1 + h1 { margin-top: 26px; }
+.prob h1 i { font-style: normal; color: var(--accent); }
+
+/* 5 · nfc */
+.nfc-t { position: absolute; left: 160px; top: 260px; width: 600px; }
+.nfc-t h1 { font-size: 88px; }
+.nfc-t .sub { margin-top: 30px; }
+.counter { position: absolute; right: 0; top: 0; width: 760px; height: 900px; background: radial-gradient(120% 70% at 60% 75%, #2a211b, var(--ground) 70%); }
+.card { position: absolute; left: 280px; top: 590px; width: 440px; aspect-ratio: 1.586; border-radius: 26px; background: #141414; color: #fff; padding: 30px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 0 0 1px #2f2c29, 0 50px 90px rgba(0, 0, 0, .7); transform: perspective(1200px) rotateX(38deg) rotateZ(-8deg); }
+.card .s { color: var(--accent); font-size: 28px; letter-spacing: 3px; }
+.card strong { font-size: 34px; font-weight: 600; letter-spacing: -.02em; line-height: 1.12; display: block; }
+.card small { display: block; margin-top: 8px; font-size: 18px; color: #b4b0a8; }
+.card svg { position: absolute; right: 30px; top: 30px; width: 46px; height: 46px; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; }
+.phone { position: absolute; left: 60px; top: -620px; width: 300px; height: 620px; border-radius: 48px; background: #050505; box-shadow: 0 0 0 2px #34312e, 0 50px 100px rgba(0, 0, 0, .7); padding: 14px; }
+.slide.on .phone { animation: tapdown 6.5s var(--ease) .6s both; }
+@keyframes tapdown { 0% { transform: translate(0, 0); } 22%, 30% { transform: translate(300px, 1100px) rotate(-6deg); } 44%, 100% { transform: translate(0, 760px) rotate(-3deg); } }
+.screen { width: 100%; height: 100%; border-radius: 36px; background: #1b1a19; overflow: hidden; position: relative; }
+.screen .lock { position: absolute; inset: 0; display: grid; place-items: center; color: var(--faint); font-size: 64px; font-weight: 600; letter-spacing: -.04em; }
+.rv { position: absolute; inset: 0; background: #fff; color: #202124; padding: 34px 22px; opacity: 0; }
+.slide.on .rv { animation: show .4s ease 2.6s both; }
+@keyframes show { to { opacity: 1; } }
+.rv b { display: block; font-size: 21px; font-weight: 600; letter-spacing: -.01em; }
+.rv p { margin-top: 4px; font-size: 14px; color: #5f6368; }
+.rv .stars { margin-top: 26px; display: flex; gap: 6px; font-size: 38px; color: #dadce0; }
+.slide.on .rv .stars span { animation: star .25s ease both; animation-delay: calc(3.1s + var(--i) * .16s); }
+@keyframes star { to { color: #fbbc04; transform: scale(1.12); } }
+.rv .box { margin-top: 24px; height: 150px; border-radius: 10px; border: 1px solid #dadce0; padding: 12px; font-size: 15px; line-height: 1.4; }
+.rv .post { margin-top: 18px; float: right; padding: 9px 20px; border-radius: 99px; background: #1a73e8; color: #fff; font-size: 15px; font-weight: 600; }
+.waves { position: absolute; left: 500px; top: 728px; }
+.waves i { position: absolute; left: -60px; top: -60px; width: 120px; height: 120px; border-radius: 50%; border: 3px solid var(--accent); opacity: 0; }
+.slide.on .waves i { animation: wave 1.1s var(--ease) both; animation-delay: calc(1.9s + var(--i) * .22s); }
+@keyframes wave { from { opacity: .9; transform: scale(.4); } to { opacity: 0; transform: scale(2.6); } }
+
+/* offer */
+.offer { position: absolute; left: 160px; right: 160px; top: 210px; }
+.offer h1 { font-size: 132px; letter-spacing: -.06em; }
+.offer h1 em { font-style: normal; color: var(--accent); }
+.offer .sub { margin-top: 40px; font-size: 32px; max-width: 30ch; }
+.offer ul { list-style: none; padding: 0; display: flex; gap: 14px; margin-top: 48px; }
+.offer li { padding: 12px 22px; border-radius: 99px; background: var(--surface); box-shadow: 0 0 0 1px var(--rule); font-size: 21px; color: var(--muted); }
+
+/* close */
+.close-t { position: absolute; left: 160px; top: 140px; width: 760px; }
+.close-t h1 { font-size: 92px; }
+.close-t .sub { margin-top: 28px; font-size: 28px; }
+.btn { display: inline-flex; align-items: center; gap: 10px; height: 64px; padding: 0 32px; border-radius: 32px; border: 0; background: var(--text); color: var(--ground); font-size: 22px; font-weight: 600; cursor: pointer; margin-top: 40px; }
+.btn:hover { background: #fff; }
+.qr { position: absolute; right: 160px; top: 140px; width: 380px; padding: 30px; border-radius: 30px; background: #f5f3ee; color: #141414; text-align: center; }
+.qr img { width: 100%; height: auto; display: block; }
+.qr p { margin-top: 18px; font-size: 21px; font-weight: 600; letter-spacing: -.01em; }
+.qr small { display: block; margin-top: 2px; font-size: 17px; color: #5c5a55; }
+.wm { position: absolute; left: 120px; right: 0; bottom: -64px; font-size: 330px; font-weight: 600; letter-spacing: -.065em; line-height: .85; white-space: nowrap; background: linear-gradient(100deg, var(--peach), var(--rose), var(--lilac), var(--sky), var(--peach)) 0 0 / 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; opacity: .9; }
+.slide.on .wm { animation: rise 1.2s var(--ease) .6s both, slide 9s linear 1.8s infinite; }
+@keyframes slide { to { background-position: -200% 0; } }
+
+/* backups */
+.faq { position: absolute; left: 160px; right: 160px; top: 160px; display: grid; grid-template-columns: 1fr 1fr; gap: 26px 60px; }
+.faq div { padding-top: 22px; border-top: 1px solid var(--rule); }
+.faq b { display: block; font-size: 25px; font-weight: 600; letter-spacing: -.02em; }
+.faq p { margin-top: 10px; color: var(--muted); font-size: 20px; line-height: 1.4; }
+.tagline { position: absolute; left: 160px; top: 64px; color: var(--faint); font-size: 18px; letter-spacing: .02em; }
+
+/* chrome: progress, notes, menu */
+.dots { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 6px; z-index: 5; }
+.dots i { width: 18px; height: 3px; border-radius: 2px; background: rgba(243, 242, 240, .18); }
+.dots i.on { background: rgba(243, 242, 240, .7); }
+.dots i.bk { width: 6px; }
+.tool { position: fixed; right: 14px; bottom: 10px; z-index: 6; width: 40px; height: 40px; border-radius: 50%; border: 0; background: transparent; color: rgba(243, 242, 240, .3); cursor: pointer; display: grid; place-items: center; }
+.tool:hover { color: var(--text); background: rgba(255, 255, 255, .06); }
+.tool svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; }
+.notes { position: fixed; left: 50%; bottom: 34px; transform: translateX(-50%); width: min(900px, 92vw); z-index: 5; padding: 14px 20px; border-radius: 14px; background: rgba(24, 23, 22, .94); box-shadow: 0 0 0 1px var(--rule); font-size: 17px; line-height: 1.45; color: var(--text); }
+.notes small { display: block; color: var(--faint); font-size: 13px; margin-bottom: 4px; }
+.panel { position: fixed; right: 14px; bottom: 58px; z-index: 7; width: 380px; max-height: calc(100vh - 80px); overflow: auto; overscroll-behavior: contain; padding: 20px; border-radius: 18px; background: var(--surface); box-shadow: 0 0 0 1px var(--rule), 0 30px 80px rgba(0, 0, 0, .6); font-size: 15px; }
+.panel h2 { font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--faint); margin: 18px 0 8px; }
+.panel h2:first-child { margin-top: 0; }
+.panel ol { padding: 0; list-style: none; display: grid; gap: 2px; }
+.panel ol button { width: 100%; text-align: left; padding: 7px 10px; border: 0; border-radius: 8px; background: transparent; cursor: pointer; }
+.panel ol button:hover, .panel ol button[aria-current] { background: var(--raised); }
+.panel ol li.sep { margin-top: 8px; padding: 6px 10px 2px; color: var(--faint); font-size: 13px; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg button { padding: 7px 12px; border-radius: 99px; border: 0; background: var(--raised); cursor: pointer; }
+.seg button:hover, .panel .row button:hover, .linkbtn:hover { background: #33302d; }
+.seg button[aria-pressed="true"] { background: var(--text); color: var(--ground); }
+.grid2 { display: grid; grid-template-columns: 1fr 70px 70px; gap: 6px; }
+.grid2 label { font-size: 12px; color: var(--faint); }
+.panel input { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--rule); background: var(--ground); }
+.panel .row { display: flex; gap: 8px; margin-top: 8px; }
+.panel .row button, .linkbtn { padding: 8px 12px; border-radius: 8px; border: 0; background: var(--raised); cursor: pointer; }
+.panel .hint { color: var(--faint); font-size: 13px; margin-top: 6px; line-height: 1.4; }
+.signups { display: grid; gap: 4px; font-size: 14px; color: var(--muted); }
+
+/* waitlist sheet */
+.scrim { position: fixed; inset: 0; z-index: 8; background: rgba(0, 0, 0, .6); }
+.sheet { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 9; width: min(520px, 92vw); padding: 32px; border-radius: 24px; background: var(--surface); box-shadow: 0 0 0 1px var(--rule), 0 40px 120px rgba(0, 0, 0, .7); overscroll-behavior: contain; }
+.sheet h2 { font-size: 32px; }
+.sheet p.fine { color: var(--muted); margin-top: 8px; font-size: 16px; line-height: 1.45; }
+.sheet form { display: grid; gap: 12px; margin-top: 22px; }
+.sheet label { display: grid; gap: 6px; font-size: 14px; color: var(--muted); }
+.sheet input { height: 50px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--rule); background: var(--ground); font-size: 18px; }
+.sheet .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.sheet .btn { margin-top: 8px; justify-content: center; width: 100%; height: 56px; font-size: 19px; }
+.sheet .x { position: absolute; right: 14px; top: 14px; width: 40px; height: 40px; border-radius: 50%; border: 0; background: transparent; color: var(--muted); font-size: 24px; cursor: pointer; }
+.sheet .x:hover { background: var(--raised); color: var(--text); }
+.ferr { color: #f07a66; font-size: 15px; }
+.hp { position: absolute; left: -9999px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .slide.on .a, .slide.on .win, .slide.on .wm, .slide.on .phone, .slide.on .glow i { animation-duration: .01s !important; animation-delay: 0s !important; }
+}
+</style>
+</head>
+<body>
+<div id="stage" role="region" aria-roledescription="presentation" aria-label="Guestwise visning"></div>
+<div class="dots" aria-hidden="true"></div>
+<div class="notes" hidden></div>
+<button class="tool" type="button" aria-label="Meny för presentatören" aria-expanded="false" data-menu><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+<div class="panel" hidden></div>
+<p class="sr" aria-live="polite" style="position:absolute;left:-9999px"></p>
+
+<script>
+(() => {
+'use strict';
+const FORM_KEY = 'd97c245d-9ab5-4be1-9cc9-070935691940';
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+
+// industries: words for the hook, matching the dashboard's example data
+const BIZ = {
+  kafe: { label: 'Kafé', q: 'kafé nära mig', ours: 'Ert kafé' },
+  rest: { label: 'Restaurang', q: 'restaurang nära mig', ours: 'Er restaurang' },
+  salong: { label: 'Salong', q: 'frisör nära mig', ours: 'Er salong' },
+  bageri: { label: 'Bageri', q: 'bageri nära mig', ours: 'Ert bageri' }
+};
+let biz = store.get('gw-v-biz', 'kafe'); if (!BIZ[biz]) biz = 'kafe';
+const hookData = () => {
+  const p = store.get('gw-v-hook', null);
+  return p && p.on ? p : { you: { name: BIZ[biz].ours, rating: '4,8', count: 31 }, nb: { name: 'Grannen', rating: '4,2', count: 212 } };
+};
+const starsFor = (r) => { const n = Math.round(parseFloat(String(r).replace(',', '.')) || 0); return '★'.repeat(n) + '☆'.repeat(Math.max(0, 5 - n)); };
+
+const MAG = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>';
+const WAVE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8a6 6 0 0 1 0 8M11.5 5.5a10 10 0 0 1 0 13M4.5 10.5a2 2 0 0 1 0 3"/></svg>';
+const GLOW = '<div class="glow" aria-hidden="true"><i></i><i></i></div>';
+
+// ---------- slides ----------
+const SLIDES = [
+  { id: 'hook', title: 'Ni på Google', note: '”Ni har bättre betyg än grannen. Men när någon söker på Google väljer de grannen. Varför? Fler recensioner.”', html() {
+    const h = hookData();
+    return `${GLOW}
+    <div class="maps a" style="--d:.1">
+      <div class="search">${MAG}<span data-type="${esc(BIZ[biz].q)}" data-at="1" data-cps="16"></span></div>
+      <div class="place" data-p="nb" style="opacity:0"><b>${esc(h.nb.name)}</b><span class="r"><strong class="num">${esc(h.nb.rating)}</strong><span class="st">${starsFor(h.nb.rating)}</span><span class="num">(${esc(h.nb.count)})</span></span><span class="dist num">220 m</span></div>
+      <div class="place" data-p="you" style="opacity:0"><b>${esc(h.you.name)}<span class="tag">Det är ni</span></b><span class="r"><strong class="num">${esc(h.you.rating)}</strong><span class="st">${starsFor(h.you.rating)}</span><span class="num">(${esc(h.you.count)})</span></span><span class="dist num">80 m</span></div>
+      <div class="mapbg"><svg viewBox="0 0 600 290" aria-hidden="true"><g stroke="#24221f" stroke-width="18" fill="none"><path d="M-10 70h620M-10 200h620M140-10v310M400-10v310"/></g><g stroke="#1d1c1a" stroke-width="8" fill="none"><path d="M-10 135h620M270-10v310M520-10v310"/></g><circle cx="190" cy="160" r="11" fill="#5c5a55"/><circle cx="440" cy="110" r="11" fill="#ff6a3d"/></svg></div>
+    </div>
+    <span class="finger" data-finger></span>
+    <div class="hook-t">
+      <h1><span class="a" style="--d:5">Ni har bättre betyg.</span><span class="a m" style="--d:5.8">Men gästen väljer grannen.</span></h1>
+      <p class="sub a" style="--d:7.2">Den med flest recensioner vinner på Google.</p>
+    </div>`;
+  }, at(t, el) {
+    // results appear (neighbour ranked first), finger hovers ours, then taps the neighbour
+    const nb = $('[data-p="nb"]', el), you = $('[data-p="you"]', el), f = $('[data-finger]', el);
+    nb.style.opacity = t > 2.3 ? '1' : '0'; you.style.opacity = t > 2.6 ? '1' : '0';
+    const P = [[0, 640, 760], [2.8, 640, 760], [3.4, 470, 340], [3.9, 470, 340], [4.3, 470, 225]];
+    let x = P[0][1], y = P[0][2];
+    for (let i = 1; i < P.length; i++) if (t >= P[i - 1][0]) { const k = ease(span(t, P[i - 1][0], P[i][0])); x = P[i - 1][1] + (P[i][1] - P[i - 1][1]) * k; y = P[i - 1][2] + (P[i][2] - P[i - 1][2]) * k; }
+    f.style.transform = `translate(${x}px, ${y}px)`;
+    f.style.opacity = t > 2.8 && t < 5.6 ? '1' : '0';
+    f.classList.toggle('tap', t > 4.35 && t < 5);
+    nb.classList.toggle('pick', t > 4.4); you.classList.toggle('dim', t > 4.4);
+  } },
+
+  { id: 'problem', title: 'Problemet', note: '”Känns det igen?” Låt dem prata. Lyssna efter vilket av de tre som stör dem mest.', html: () => `${GLOW}
+    <div class="prob">
+      <h1 class="a out" style="--d:.3;--o:2.6">För få <i>recensioner.</i></h1>
+      <h1 class="a out" style="--d:2.6;--o:4.9">Ingen tid att <i>svara.</i></h1>
+      <h1 class="a" style="--d:4.9">Ingen koll på vad<br>gästerna <i>tycker.</i></h1>
+    </div>` },
+
+  { id: 'agent', title: 'En AI-anställd', scene: 'agent', origin: '100% 20%', z: .08, note: '”Guestwise är en AI-anställd. Varje morgon läser den era recensioner, skriver svar, jämför er med grannarna och skriver en rapport. Du ser bara resultatet.”',
+    h: 'En <em>AI-anställd</em> för ditt företag.' },
+  { id: 'review', title: 'Svar på recensioner', scene: 'review', origin: '72% 40%', z: .2, note: '”Ett personligt svar på gästens språk, om det de faktiskt skrev. Du trycker bara Godkänn. Kanske en minut om dagen.”',
+    h: 'Svarar på varje recension. <em>Du trycker bara Godkänn.</em>' },
+
+  { id: 'nfc', title: 'NFC-kortet', note: '”Kortet står vid kassan. Gästen blippar med mobilen och hamnar direkt på er recensionssida. Inget letande.”', html: () => `${GLOW}
+    <div class="nfc-t"><h1 class="a" style="--d:.2">Ett blipp.<br>En recension.</h1><p class="sub a" style="--d:4.6">Gästen håller mobilen mot kortet vid kassan och hamnar direkt på er recensionssida på Google.</p></div>
+    <div class="counter" aria-hidden="true">
+      <div class="card">${WAVE}<span class="s">★★★★★</span><div><strong>Gillade du besöket?<br>Blippa här.</strong><small>Google-recension på 10 sekunder</small></div></div>
+      <div class="waves"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i></div>
+      <div class="phone"><div class="screen"><div class="lock num">08:42</div>
+        <div class="rv"><b data-rvname></b><p>Recension på Google</p>
+          <div class="stars">${[0, 1, 2, 3, 4].map((i) => `<span style="--i:${i}">★</span>`).join('')}</div>
+          <div class="box"><span data-type="Bästa besöket på länge. Kommer tillbaka!" data-at="4.2" data-cps="20"></span></div><span class="post">Publicera</span></div>
+      </div></div>
+    </div>` },
+
+  { id: 'neighbours', title: 'Gå om grannen', scene: 'neighbours', origin: '15% 45%', z: .18, note: '”Vi visar exakt hur många recensioner som fattas för att gå om grannen, och med kortet går det fort.”',
+    h: '<em>Gå om grannen.</em> Steg för steg.' },
+  { id: 'report', title: 'Veckorapport', scene: 'report', origin: '74% 28%', z: .3, note: '”Varje måndag får du en kort rapport: vad gästerna gillar, vad de klagar på och en sak att göra den här veckan.”',
+    h: 'Varje måndag: <em>vad gästerna tycker.</em>' },
+  { id: 'advisor', title: 'Rådgivaren', scene: 'advisor', ask: 3, origin: '45% 40%', z: .25, note: '”Och du kan fråga den vad som helst om ditt företag. Den svarar utifrån era egna recensioner.”',
+    h: 'Fråga vad som helst. <em>Den kan ditt företag.</em>' },
+
+  { id: 'offer', title: 'Erbjudandet', note: '”Vi lanserar våren 2027. Står ni på väntelistan får ni första månaden gratis, och ingen bindningstid.”', html: () => `${GLOW}
+    <div class="offer">
+      <h1 class="a" style="--d:.2">Bli först.</h1>
+      <h1 class="a" style="--d:1"><em>Första månaden gratis.</em></h1>
+      <p class="sub a" style="--d:2">För dem som står på väntelistan när vi lanserar våren 2027.</p>
+      <ul class="a" style="--d:2.8"><li>Ingen bindningstid</li><li>Inget publiceras utan ditt ok</li><li>NFC-kortet vid kassan</li></ul>
+    </div>` },
+
+  { id: 'close', title: 'Väntelistan', note: '”Ska vi skriva upp er?” Skanna QR-koden, eller tryck Fyll i här och skriv in dem direkt.', html: () => `${GLOW}
+    <div class="close-t">
+      <h1 class="a" style="--d:.2">Skriv upp er på väntelistan.</h1>
+      <p class="sub a" style="--d:.8">Tar 20 sekunder. Vi hör av oss när det är dags.</p>
+      <button class="btn a" style="--d:1.3" type="button" data-wl>Fyll i här</button>
+    </div>
+    <div class="qr a" style="--d:1"><img src="qr.svg" alt="QR-kod till guestwise.eu/waitlist" width="320" height="320"><p>Skanna med mobilen</p><small>guestwise.eu/waitlist</small></div>
+    <div class="wm" aria-hidden="true" translate="no">Guestwise</div>` },
+
+  // backups: reached from the menu, not in the main flow
+  { id: 'control', title: 'Du bestämmer', backup: true, note: 'Om de oroar sig: inget går ut utan deras ok, vi köper aldrig recensioner, och de kan sluta när de vill.', html: () => `${GLOW}
+    <div class="prob">
+      <h1 class="a" style="--d:.2">Inget publiceras utan <i>ditt ok.</i></h1>
+      <h1 class="a" style="--d:1.6">Inga falska recensioner. <i>Aldrig.</i></h1>
+      <h1 class="a" style="--d:3">Ingen <i>bindningstid.</i></h1>
+    </div>` },
+  { id: 'marketing', title: 'Marknad (Pro)', backup: true, scene: 'marketing', origin: '15% 50%', z: .15, note: 'Pro: inlägg och nyhetsbrev gjorda av era bästa recensioner. Du godkänner.',
+    h: 'Pro: <em>marknadsföringen sköter sig.</em>' },
+  { id: 'faq', title: 'Frågor', backup: true, note: 'Läs upp frågan de ställde.', html: () => `
+    <p class="tagline">Vanliga frågor</p>
+    <div class="faq">
+      <div><b>Publiceras något utan att jag godkänner det?</b><p>Nej. Varje svar väntar på ditt ok. Vill du kan svar på 4 och 5 stjärnor gå ut automatiskt.</p></div>
+      <div><b>Låter svaren som en robot?</b><p>Nej. Varje svar handlar om det gästen skrev, på gästens språk. Du kan ändra allt.</p></div>
+      <div><b>Hur kommer svaren ut på Google?</b><p>Vid lansering kopplar vi Guestwise till er Google-profil. Du godkänner, vi publicerar.</p></div>
+      <div><b>Vad kostar det?</b><p>Från 299 kr i månaden, utan bindningstid. Står ni på väntelistan är första månaden gratis.</p></div>
+      <div><b>Köper ni recensioner?</b><p>Aldrig. Vi gör det bara lättare för riktiga gäster att lämna en.</p></div>
+      <div><b>När kan vi börja?</b><p>Vi lanserar våren 2027. Väntelistan får börja först.</p></div>
+    </div>` }
+];
+const MAIN = SLIDES.filter((s) => !s.backup).length;
+
+// ---------- timing helpers ----------
+const clamp = (x) => Math.max(0, Math.min(1, x));
+const span = (t, a, b) => clamp((t - a) / (b - a));
+const ease = (x) => { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+
+// ---------- build ----------
+const stage = $('#stage');
+function appSrc(s) { return `app/?film=${s.scene}&paused=1&theme=dark&biz=${biz}${s.ask != null ? '&ask=' + s.ask : ''}`; }
+function build() {
+  stage.innerHTML = SLIDES.map((s, i) => `<section class="slide" data-i="${i}" aria-roledescription="slide" aria-label="${i + 1}: ${esc(s.title)}">${s.scene
+    ? `${GLOW}<h2 class="hl a" style="--d:.1">${s.h}</h2><div class="win"><div class="push" style="transform-origin:${s.origin}"><div class="cam"><iframe title="${esc(s.title)}" tabindex="-1" aria-hidden="true" src="${appSrc(s)}"></iframe></div></div></div>`
+    : s.html()}</section>`).join('');
+  $$('.slide').forEach((el, i) => { SLIDES[i].el = el; });
+  const rvn = $('[data-rvname]'); if (rvn) rvn.textContent = hookData().you.name;
+  $('.dots').innerHTML = SLIDES.map((s) => `<i class="${s.backup ? 'bk' : ''}"></i>`).join('');
+}
+
+let cur = 0, t0 = performance.now();
+function show(i) {
+  i = Math.max(0, Math.min(SLIDES.length - 1, i));
+  SLIDES.forEach((s, j) => { s.el.classList.toggle('cur', j === i); if (j !== i) s.el.classList.remove('on'); });
+  const el = SLIDES[i].el;
+  el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+  cur = i; t0 = performance.now();
+  $$('[data-type]', el).forEach((n) => { n.textContent = ''; });
+  $$('.dots i').forEach((d, j) => d.classList.toggle('on', j === i));
+  const n = $('.notes'); n.innerHTML = `<small>${i + 1} / ${SLIDES.length} · ${esc(SLIDES[i].title)}</small>${esc(SLIDES[i].note || '')}`;
+  $('.sr').textContent = SLIDES[i].title;
+  if (!$('.panel').hidden) renderPanel();
+  try { history.replaceState(null, '', '#' + SLIDES[i].id); } catch (e) {}
+}
+const next = () => { if (cur === MAIN - 1) return; show(cur + 1); };
+const prev = () => show(cur - 1);
+
+// one clock drives everything on the current slide, so it plays like a video
+function frame(now) {
+  const s = SLIDES[cur], t = (now - t0) / 1000, el = s.el;
+  $$('[data-type]', el).forEach((n) => { const full = n.dataset.type, k = Math.max(0, Math.floor((t - +n.dataset.at) * +(n.dataset.cps || 20))); const v = full.slice(0, k); if (n.textContent !== v) n.textContent = v; });
+  if (s.at) s.at(t, el);
+  if (s.scene) {
+    const f = $('iframe', el), w = f.contentWindow;
+    // camera: full view first, then a slow push in toward what matters
+    $('.push', el).style.transform = `scale(${(1 + s.z * ease(span(t, 3.5, 8))).toFixed(5)})`;
+    if (w && w.__seek && w.__film) {
+      const d = w.__film.duration, local = (t - 1.1) * 1000;
+      w.__seek(local < 0 ? 0 : Math.min(d, local % (d + 2200)));
+    }
+  }
+  requestAnimationFrame(frame);
+}
+
+// ---------- scale to window ----------
+const fit = () => { stage.style.setProperty('--k', Math.min(innerWidth / 1600, innerHeight / 900)); };
+addEventListener('resize', fit);
+
+// ---------- input ----------
+const typing = () => document.activeElement && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
+addEventListener('keydown', (e) => {
+  if ($('.sheet') || typing() || e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key;
+  if (k === 'ArrowRight' || k === ' ' || k === 'PageDown' || k === 'Enter') { e.preventDefault(); next(); }
+  else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); prev(); }
+  else if (k === 'Home') show(0);
+  else if (k === 'End') show(MAIN - 1);
+  else if (k === 'n' || k === 'N') $('.notes').hidden = !$('.notes').hidden;
+  else if (k === 'f' || k === 'F') toggleFs();
+  else if (k === 'm' || k === 'M') togglePanel();
+  else if (k === 'r' || k === 'R') show(cur);
+});
+stage.addEventListener('click', (e) => {
+  if (e.target.closest('button, a, input')) return;
+  const r = stage.getBoundingClientRect();
+  (e.clientX - r.left < r.width * .25 ? prev : next)();
+});
+let tx = null;
+stage.addEventListener('touchstart', (e) => { tx = e.touches[0].clientX; }, { passive: true });
+stage.addEventListener('touchend', (e) => { if (tx == null) return; const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 50) (dx < 0 ? next : prev)(); tx = null; });
+const toggleFs = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); };
+
+// ---------- presenter menu ----------
+function togglePanel(force) {
+  const p = $('.panel'), open = force ?? p.hidden;
+  p.hidden = !open; $('[data-menu]').setAttribute('aria-expanded', String(open));
+  if (open) renderPanel();
+}
+$('[data-menu]').addEventListener('click', () => togglePanel());
+function renderPanel() {
+  const p = $('.panel'), h = store.get('gw-v-hook', null) || { on: false, you: { name: '', rating: '', count: '' }, nb: { name: '', rating: '', count: '' } };
+  const list = store.get('gw-v-signups', []);
+  p.innerHTML = `
+    <h2>Bilder</h2>
+    <ol>${SLIDES.map((s, i) => `${s.backup && !SLIDES[i - 1].backup ? '<li class="sep">Reserv, om de frågar</li>' : ''}<li><button type="button" data-go="${i}" ${i === cur ? 'aria-current="true"' : ''}>${s.backup ? '' : (i + 1) + '. '}${esc(s.title)}</button></li>`).join('')}</ol>
+    <h2>Bransch</h2>
+    <div class="seg">${Object.entries(BIZ).map(([k, b]) => `<button type="button" data-biz="${k}" aria-pressed="${k === biz}">${b.label}</button>`).join('')}</div>
+    <h2>Bild 1: butikens riktiga siffror</h2>
+    <form data-hook autocomplete="off">
+      <div class="grid2"><label for="hy">Butiken</label><label for="hyr">Betyg</label><label for="hyc">Antal</label>
+        <input id="hy" name="yn" value="${esc(h.you.name)}" placeholder="Kafé Exempel…" spellcheck="false"><input id="hyr" name="yr" value="${esc(h.you.rating)}" placeholder="4,8" inputmode="decimal"><input id="hyc" name="yc" value="${esc(h.you.count)}" placeholder="31" inputmode="numeric">
+        <label for="hn">Grannen</label><label for="hnr">Betyg</label><label for="hnc">Antal</label>
+        <input id="hn" name="nn" value="${esc(h.nb.name)}" placeholder="Kaféet bredvid…" spellcheck="false"><input id="hnr" name="nr" value="${esc(h.nb.rating)}" placeholder="4,2" inputmode="decimal"><input id="hnc" name="nc" value="${esc(h.nb.count)}" placeholder="212" inputmode="numeric"></div>
+      <div class="row"><button type="submit">Använd</button><button type="button" data-hook-off>Exempel igen</button></div>
+      <p class="hint">${h.on ? 'Visar butikens riktiga siffror.' : 'Visar exemplet nu.'} Hämta siffrorna från Google Maps innan ni går in.</p>
+    </form>
+    <h2>Väntelistan på den här datorn (${list.length})</h2>
+    <div class="signups">${list.length ? list.slice().reverse().map((x) => `<span>${esc(x.biz)} · ${esc(x.phone || x.email)} · ${x.sent ? 'skickad' : 'ej skickad än'}</span>`).join('') : '<span>Inga än.</span>'}</div>
+    <h2>Kortkommandon</h2>
+    <p class="hint">→ / mellanslag nästa · ← föregående · N anteckningar · F helskärm · R spela om bilden · M meny</p>
+    <div class="row"><button type="button" class="linkbtn" data-fs>Helskärm</button><button type="button" class="linkbtn" data-notes>Anteckningar</button></div>`;
+  $$('[data-go]', p).forEach((b) => b.addEventListener('click', () => show(+b.dataset.go)));
+  $$('[data-biz]', p).forEach((b) => b.addEventListener('click', () => { biz = b.dataset.biz; store.set('gw-v-biz', biz); rebuild(); }));
+  $('[data-hook]', p).addEventListener('submit', (e) => {
+    e.preventDefault(); const f = e.target;
+    if (!f.yn.value.trim() || !f.nn.value.trim()) { $('.hint', f).textContent = 'Fyll i namn på butiken och grannen.'; return; }
+    store.set('gw-v-hook', { on: true, you: { name: f.yn.value.trim(), rating: f.yr.value.trim() || '4,8', count: f.yc.value.trim() || '31' }, nb: { name: f.nn.value.trim(), rating: f.nr.value.trim() || '4,2', count: f.nc.value.trim() || '212' } });
+    rebuild(0);
+  });
+  $('[data-hook-off]', p).addEventListener('click', () => { const h2 = store.get('gw-v-hook', null); if (h2) { h2.on = false; store.set('gw-v-hook', h2); } rebuild(0); });
+  $('[data-fs]', p).addEventListener('click', toggleFs);
+  $('[data-notes]', p).addEventListener('click', () => { $('.notes').hidden = !$('.notes').hidden; });
+}
+function rebuild(to = cur) { build(); show(to); }
+
+// ---------- waitlist ----------
+async function send(x) {
+  const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({
+    access_key: FORM_KEY, subject: 'Väntelista: ' + x.biz.slice(0, 80), from_name: 'Guestwise visning',
+    'Företag': x.biz, 'Namn': x.who || '–', 'Telefon': x.phone || '–', 'E-post': x.email || '–', 'Bransch': BIZ[x.bransch]?.label || '–', 'Källa': 'Visning i butik', 'Tid': x.at, ...(x.email ? { replyto: x.email } : {}) }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || j.success === false) throw new Error(j.message || r.status);
+}
+async function flush() {
+  const list = store.get('gw-v-signups', []); let changed = false;
+  for (const x of list) if (!x.sent) { try { await send(x); x.sent = true; changed = true; } catch (e) { break; } }
+  if (changed) { store.set('gw-v-signups', list); if (!$('.panel').hidden) renderPanel(); }
+}
+addEventListener('online', flush);
+function openSheet() {
+  const prevFocus = document.activeElement;
+  const scrim = document.createElement('div'); scrim.className = 'scrim';
+  const sh = document.createElement('div'); sh.className = 'sheet'; sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true'); sh.setAttribute('aria-labelledby', 'wlh');
+  sh.innerHTML = `<button class="x" type="button" aria-label="Stäng" data-close>×</button><div data-body>
+    <h2 id="wlh">Väntelistan</h2><p class="fine">Första månaden gratis när vi lanserar våren 2027. Ingen bindningstid.</p>
+    <form novalidate>
+      <label>Företagets namn<input name="biz" autocomplete="organization" spellcheck="false" maxlength="80" placeholder="Kafé Exempel…"></label>
+      <label>Ditt namn<input name="who" autocomplete="name" maxlength="80" placeholder="Förnamn…"></label>
+      <div class="two"><label>Telefon<input name="phone" type="tel" autocomplete="tel" maxlength="30" placeholder="070…"></label><label>E-post<input name="email" type="email" autocomplete="email" spellcheck="false" maxlength="120" placeholder="namn@…"></label></div>
+      <input class="hp" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p class="ferr" role="alert" hidden></p>
+      <button class="btn" type="submit">Skriv upp oss</button>
+    </form></div>`;
+  document.body.append(scrim, sh);
+  const close = () => { scrim.remove(); sh.remove(); removeEventListener('keydown', onKey, true); prevFocus && prevFocus.focus && prevFocus.focus(); };
+  const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+  addEventListener('keydown', onKey, true);
+  scrim.addEventListener('click', close); $('[data-close]', sh).addEventListener('click', close);
+  const f = $('form', sh), err = $('.ferr', sh), btn = $('[type=submit]', f);
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault(); err.hidden = true;
+    const x = { biz: f.biz.value.trim(), who: f.who.value.trim(), phone: f.phone.value.trim(), email: f.email.value.trim(), bransch: biz, at: new Date().toLocaleString('sv-SE'), sent: false };
+    if (!x.biz) { f.biz.focus(); err.textContent = 'Skriv företagets namn.'; err.hidden = false; return; }
+    if (!x.phone && !x.email) { f.phone.focus(); err.textContent = 'Skriv telefon eller e-post.'; err.hidden = false; return; }
+    if (x.email && !f.email.checkValidity()) { f.email.focus(); err.textContent = 'Kolla e-postadressen.'; err.hidden = false; return; }
+    if (f.botcheck.value) return;
+    // saved on this computer first, so nothing is lost on bad shop wifi
+    const list = store.get('gw-v-signups', []); list.push(x); store.set('gw-v-signups', list);
+    btn.disabled = true; btn.textContent = 'Skickar…';
+    let ok = true; try { await send(x); x.sent = true; store.set('gw-v-signups', list); } catch (e2) { ok = false; }
+    $('[data-body]', sh).innerHTML = `<h2 id="wlh">Tack, ${esc(x.biz)}!</h2><p class="fine">${ok ? 'Ni står på väntelistan. Vi hör av oss före lanseringen.' : 'Sparat på den här datorn. Det skickas automatiskt när nätet är tillbaka.'}</p><button class="btn" type="button" data-close>Klar</button>`;
+    $('[data-close]', $('[data-body]', sh)).addEventListener('click', close);
+    $('[data-close]', $('[data-body]', sh)).focus();
+  });
+  f.biz.focus();
+}
+stage.addEventListener('click', (e) => { if (e.target.closest('[data-wl]')) openSheet(); });
+
+// ---------- start ----------
+fit(); build();
+const start = SLIDES.findIndex((s) => '#' + s.id === location.hash);
+show(start < 0 ? 0 : start);
+requestAnimationFrame(frame);
+flush();
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>
