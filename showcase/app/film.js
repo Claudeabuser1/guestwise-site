@@ -66,11 +66,22 @@ const SCENES = {
     dur: 9, tab: 'idag',
     setup() {
       document.documentElement.classList.add('film-agent');
-      const p = S.plan;
-      this.T = p.tasks.map((task, i) => { const a = .5 + i * .45, step = 1.05; return { a, step, b: a + task.steps.length * step }; });
+      const p = S.plan, pace = +(Q.get('pace') || 1);
+      this.T = p.tasks.map((task, i) => { const a = .5 + i * .45 * pace, step = 1.05 * pace; return { a, step, b: a + task.steps.length * step }; });
+      this.dur = Math.max(9, Math.ceil(Math.max(...this.T.map((x) => x.b)) + 1.8));
       this.waitAt = [this.T[0].b, this.T[3].b];
       this.logEls = $$('[data-log]');
       this.hero = S.reviews.find((r) => !r.pub);
+      // &chart=1 (sales presentation): the waiting card becomes this week's progress; a bar rises each time a job finishes
+      const sec = Q.get('chart') && $('[aria-labelledby="w-h"]');
+      if (sec) {
+        const NEW = [1, 2, 4, 5]; // new reviews per week, sums to NFC_REVIEWS (12)
+        sec.innerHTML = `<div class="ch"><h2 id="w-h">Senaste 4 veckorna</h2><span class="meta">nya recensioner på Google</span></div>
+          <p class="big num">+<span data-plus>0</span> <i>recensioner · snitt ${GW.st().avg} ★</i></p>
+          <div class="colsx num" style="height:250px">${WEEKS.map((x, i) => `<div><b data-cb>0</b><i data-ci style="height:${Math.round(NEW[i] / 5 * 82)}%;transform:scaleY(0)"></i>${x[0]}</div>`).join('')}</div>`;
+        this.chart = { NEW, bars: $$('[data-ci]', sec), nums: $$('[data-cb]', sec), plus: $('[data-plus]', sec), fin: this.T.map((x) => x.b).sort((a, b) => a - b) };
+        this.hero = null;
+      }
     },
     at(t) {
       const p = S.plan;
@@ -91,6 +102,14 @@ const SCENES = {
       this.logEls.forEach((el, i) => { el.style.opacity = i >= this.logEls.length - shown ? '1' : '0'; });
       // the waiting count and the hero reply follow the review job
       const wc = $('[data-wcount]'); if (wc) wc.textContent = (t >= this.waitAt[0] ? 3 : 0) + (t >= this.waitAt[1] ? 2 : 0);
+      if (this.chart) {
+        const c = this.chart; let sum = 0;
+        c.bars.forEach((bar, i) => {
+          const k = ease(span(t, c.fin[i] + 1.4, c.fin[i] + 2.3)), n = Math.round(c.NEW[i] * k);
+          bar.style.transform = `scaleY(${k.toFixed(4)})`; c.nums[i].textContent = n; sum += n;
+        });
+        c.plus.textContent = sum;
+      }
       const R = this.T[0], hero = $('#hero-rev');
       if (hero && this.hero) {
         const tx = $('[data-txt]', hero), writeA = R.a + R.step;
@@ -189,11 +208,53 @@ const SCENES = {
     }
   },
 
+  // Race (sales presentation): your bar climbs at a steady pace past every neighbour while the months tick by,
+  // then breaks out of the card and keeps going
+  race: {
+    dur: 13, tab: 'ins',
+    setup() {
+      this.rows = $$('[data-race]').map((el) => ({ el, n: +$('[data-rn]', el).textContent, me: el.classList.contains('me') }));
+      this.me = this.rows.find((r) => r.me);
+      this.f = $('[data-rf]', this.me.el); this.num = $('[data-rn]', this.me.el);
+      this.mx = Math.max(...this.rows.map((r) => r.n)); this.n0 = this.me.n;
+      this.card = this.me.el.closest('.card');
+      [this.card, $('.tk', this.me.el), this.f.closest('.race')].forEach((el) => { el.style.overflow = 'visible'; });
+      this.card.style.position = 'relative'; this.card.style.zIndex = '2';
+      this.meta = $('.meta', this.card); this.gap = $('.gapline', this.card); this.gapHTML = this.gap.innerHTML;
+      this.fmt = new Intl.DateTimeFormat('sv-SE', { month: 'long', year: 'numeric' });
+    },
+    at(t) {
+      const perMonth = 13, sec = .55, m = Math.max(0, (t - .8) / sec);   // ~3 reviews a week via the card
+      let n = this.n0 + perMonth * m;
+      const top = this.mx, mTop = (top - this.n0) / perMonth;
+      if (n > top) n = top + (n - top) * (1 + Math.pow(m - mTop, 1.6) * .9); // past everyone: it just keeps climbing
+      n = Math.round(n);
+      this.num.textContent = n.toLocaleString('sv-SE');
+      this.f.style.width = (n / this.mx * 100).toFixed(2) + '%';
+      this.meta.textContent = this.fmt.format(new Date(2026, 11 + Math.floor(m), 1));
+      const passed = this.rows.filter((r) => !r.me && n > r.n);
+      this.rows.forEach((r) => { if (!r.me) r.el.style.opacity = n > r.n ? '.45' : '1'; });
+      const last = passed.sort((a, b) => b.n - a.n)[0];
+      this.gap.innerHTML = !last ? this.gapHTML : passed.length === this.rows.length - 1
+        ? '<b>Ni har gått om alla grannar.</b> Och det slutar inte där.' : `<b>Ni har gått om ${GW.esc($('span', last.el).textContent)}.</b>`;
+    }
+  },
+
   // The weekly report writes itself: the agent reads every review, then fills in the three lines
   report: {
     dur: 8, tab: 'ins',
     setup() {
       this.card = $('[aria-labelledby="rp"]');
+      // &big=1 (sales presentation): the report gets the whole width and hints at more text under each line
+      if (Q.get('big')) {
+        Object.assign(this.card.style, { gridColumn: '1 / -1', order: '-1', padding: '30px 34px' });
+        $('.rep', this.card).style.gap = '26px';
+        $$('.rep > div', this.card).forEach((row) => {
+          row.style.fontSize = '20px'; row.style.gridTemplateColumns = '140px 1fr';
+          row.insertAdjacentHTML('beforeend', '<span data-sk style="grid-column:2;display:grid;gap:9px;margin-top:4px;opacity:0"><i style="display:block;height:9px;border-radius:5px;background:var(--raised);width:92%"></i><i style="display:block;height:9px;border-radius:5px;background:var(--raised);width:68%"></i></span>');
+        });
+        this.h2 = $('h2', this.card); this.sk = $$('[data-sk]', this.card);
+      }
       this.others = $$('main .card').filter((c) => c !== this.card);
       this.meta = $('.meta', this.card); this.metaTxt = this.meta.textContent;
       this.dd = $$('dd', this.card).map((el) => ({ el, txt: el.textContent, inner: el.innerHTML }));
@@ -212,8 +273,10 @@ const SCENES = {
         if (t >= b) { if (d.el.innerHTML !== d.inner) d.el.innerHTML = d.inner; }
         else d.el.textContent = typed(d.txt, t, a, 30);
         d.el.classList.toggle('caret', t >= a && t < b);
+        if (this.sk) this.sk[i].style.opacity = String(eo(t, b, b + .5));
         a = b + .35;
       });
+      if (this.h2) this.h2.textContent = t < a ? 'Guestwise skriver veckorapporten…' : 'Veckorapport';
     }
   },
 
