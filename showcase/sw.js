@@ -1,6 +1,6 @@
 // Offline cache for the in-store presentation: shop wifi is unreliable.
 // Network first (so updates arrive), cache as fallback.
-const C = 'gw-showcase-v4';
+const C = 'gw-showcase-v5';
 const FILES = ['./', 'qr.svg', '../fonts/inter-tight-latin.woff2', '../logo/favicon.svg',
   'app/', 'app/index.html', 'app/app.css', 'app/app.js', 'app/data.js', 'app/film.js',
   'app/assets/inter-tight-latin.woff2', 'app/assets/gw-mark-orange.svg', 'app/assets/gw-g.svg', 'app/assets/favicon.svg'];

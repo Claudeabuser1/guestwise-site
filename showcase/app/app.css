@@ -1,4 +1,4 @@
-/* Guestwise owner dashboard. Style: true-black flat (warm), brand orange as the one data hue.
+/* Guestwise owner dashboard. Style: true-black flat (warm), colour by meaning: lilac = Guestwise working, green = growth, blue = ranking, gold = stars.
    Grid: column max 1160px, 12 cols, 16px gutter -> col 82px; 7+5 split = 670 + 16 + 474 = 1160. */
 @font-face { font-family: "Inter Tight"; font-weight: 400 600; font-display: swap; src: url(assets/inter-tight-latin.woff2) format("woff2"); }
 
@@ -7,7 +7,7 @@
   --rule: #2a2826; --control: #4d4a46;
   --text: #f3f2f0; --muted: #b4b1ab; --faint: #9a968f;
   --primary: #f3f2f0; --primary-ink: #0e0d0c;
-  --accent: #ff6a3d; --track: #2e2b28;
+  --accent: #b9a7ff; --grow: #6fdc9c; --rank: #6fb0ff; --star: #f2c94c; --track: #2e2b28;
   --pos: #49c47f; --pos-bg: #16271c; --neg: #f07a66; --neg-bg: #2e1915;
   --shadow: 0 12px 32px rgba(0, 0, 0, .45);
   color-scheme: dark;
@@ -141,7 +141,7 @@ a.meta:hover, button.meta:hover { color: var(--text); }
 .av { width: 34px; height: 34px; border-radius: 50%; background: var(--raised); display: grid; place-items: center; font-weight: 600; font-size: 14px; flex: none; }
 .rh .who { flex: 1; min-width: 0; }
 .rh strong { display: block; font-weight: 600; font-size: 15px; line-height: 1.3; }
-.stars { color: var(--accent); letter-spacing: 1px; font-size: 13px; line-height: 1; }
+.stars { color: var(--star); letter-spacing: 1px; font-size: 13px; line-height: 1; }
 .stars s { text-decoration: none; color: var(--track); }
 .rev .when { font-size: 13px; color: var(--faint); white-space: nowrap; }
 .rev > p { font-size: 16px; line-height: 1.5; }
@@ -167,7 +167,7 @@ a.meta:hover, button.meta:hover { color: var(--text); }
 .race .r.me { color: var(--text); font-weight: 600; }
 .race .tk { grid-column: 1 / -1; height: 8px; border-radius: 4px; background: var(--track); overflow: hidden; }
 .race .tk i { display: block; height: 100%; border-radius: 4px; background: var(--faint); transform-origin: left; }
-.race .me .tk i { background: var(--accent); }
+.race .me .tk i { background: var(--rank); }
 .gapline { margin-top: 16px; font-size: 15px; }
 .gapline b { font-weight: 600; }
 
@@ -176,7 +176,7 @@ a.meta:hover, button.meta:hover { color: var(--text); }
 .big i { font-style: normal; font-size: 14px; color: var(--faint); font-weight: 400; letter-spacing: 0; }
 .colsx { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; align-items: end; height: 132px; margin-top: 14px; }
 .colsx div { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; height: 100%; font-size: 12px; color: var(--faint); }
-.colsx i { display: block; width: 100%; max-width: 40px; border-radius: 6px 6px 2px 2px; background: var(--accent); transform-origin: bottom; }
+.colsx i { display: block; width: 100%; max-width: 40px; border-radius: 6px 6px 2px 2px; background: var(--rank); transform-origin: bottom; }
 .colsx b { font-size: 13px; color: var(--text); font-weight: 500; }
 
 /* inbox (Recensioner) */
@@ -209,7 +209,7 @@ a.meta:hover, button.meta:hover { color: var(--text); }
 .hist .h { display: grid; grid-template-columns: 28px 1fr 28px; gap: 10px; align-items: center; font-size: 13px; color: var(--muted); }
 .hist .h span:last-child { text-align: right; color: var(--text); }
 .hist .tk { height: 6px; border-radius: 3px; background: var(--track); overflow: hidden; }
-.hist .tk i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+.hist .tk i { display: block; height: 100%; background: var(--rank); border-radius: 3px; }
 
 /* advisor */
 .chatcol { max-width: 720px; margin: 0 auto; }
@@ -233,7 +233,7 @@ a.meta:hover, button.meta:hover { color: var(--text); }
 .post .ph { display: flex; align-items: center; gap: 8px; padding: 10px 12px; font-size: 14px; font-weight: 600; }
 .post .ph span { width: 26px; height: 26px; border-radius: 50%; background: var(--surface); display: grid; place-items: center; }
 .post .ph img { width: 10px; height: 13px; }
-.post .pic { aspect-ratio: 1; background: var(--accent); color: #1a0b05; display: grid; place-items: center; padding: 32px; text-align: center; }
+.post .pic { aspect-ratio: 1; background: #ffc49b; color: #1a0b05; display: grid; place-items: center; padding: 32px; text-align: center; }
 .post .pic q { font-size: 28px; font-weight: 600; letter-spacing: -.025em; line-height: 1.15; quotes: "”" "”"; }
 .post .pic small { display: block; margin-top: 14px; font-size: 14px; font-weight: 500; }
 .post .cap { padding: 12px; font-size: 14px; white-space: pre-wrap; min-height: 96px; }

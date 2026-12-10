@@ -85,11 +85,11 @@ const SCENES = {
         sec.innerHTML = `<div class="ch"><h2 id="w-h">Recensioner på Google</h2><span class="meta">senaste 8 veckorna</span></div>
           <p class="big num"><span data-tot>14</span> <i>recensioner · <span data-plus>+0</span> på 8 veckor</i></p>
           <svg viewBox="0 0 ${W} ${H}" style="display:block;width:100%;height:250px;margin-top:14px;overflow:visible" aria-hidden="true">
-            <defs><linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".32"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient>
+            <defs><linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--grow)" stop-opacity=".32"/><stop offset="1" stop-color="var(--grow)" stop-opacity="0"/></linearGradient>
               <clipPath id="fc"><rect data-clip x="-4" y="-20" width="0" height="${H + 40}"/></clipPath></defs>
             ${[10, 20, 30, 40].map((v) => `<line x1="0" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/>`).join('')}
-            <g clip-path="url(#fc)"><path d="${line}L${W} ${H}L0 ${H}Z" fill="url(#fg)"/><path d="${line}" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g>
-            <circle data-dot r="6" fill="var(--accent)" stroke="var(--surface)" stroke-width="3"/>
+            <g clip-path="url(#fc)"><path d="${line}L${W} ${H}L0 ${H}Z" fill="url(#fg)"/><path d="${line}" fill="none" stroke="var(--grow)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g>
+            <circle data-dot r="6" fill="var(--grow)" stroke="var(--surface)" stroke-width="3"/>
           </svg>`;
         this.chart = { V, x, y, W, clip: $('[data-clip]', sec), dot: $('[data-dot]', sec), tot: $('[data-tot]', sec), plus: $('[data-plus]', sec) };
         this.hero = null;
@@ -264,7 +264,7 @@ const SCENES = {
       ov.innerHTML = `<div data-fl style="position:absolute;inset:0;background:#fff;opacity:0"></div>
         <svg width="100%" height="100%" style="position:absolute;inset:0;overflow:visible"><g data-cr fill="none" stroke="#f3f2f0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 1">${lines}</g>
         <circle cx="${X}" cy="${Y}" r="16" fill="#f3f2f0"/></svg>
-        ${Array.from({ length: 12 }, (_, i) => `<span data-star style="position:absolute;left:${X}px;top:${Y}px;font-size:${18 + (i % 3) * 8}px;color:${i % 2 ? 'var(--accent)' : '#f2c94c'};line-height:1;margin:-12px 0 0 -12px">★</span>`).join('')}`;
+        ${Array.from({ length: 12 }, (_, i) => `<span data-star style="position:absolute;left:${X}px;top:${Y}px;font-size:${18 + (i % 3) * 8}px;color:${i % 2 ? 'var(--rank)' : 'var(--star)'};line-height:1;margin:-12px 0 0 -12px">★</span>`).join('')}`;
       document.body.appendChild(ov);
       this.ov = ov; this.cracks = $$('[data-cr] path', ov); this.fl = $('[data-fl]', ov);
       this.stars = $$('[data-star]', ov).map((el, i) => ({ el, a: Math.PI * (.5 + i / 11), d: 120 + (i * 37) % 160 }));
