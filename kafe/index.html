@@ -85,7 +85,6 @@ h1, h2 { font-weight: 600; letter-spacing: -.045em; line-height: 1.02; text-wrap
 
 /* 2 · problem */
 .prob { position: absolute; left: 160px; top: 110px; }
-.slide[data-i="9"] .prob { top: 250px; }
 .prob h1 { font-size: 96px; letter-spacing: -.055em; }
 .sol { margin-top: 56px; font-size: 64px; font-weight: 600; letter-spacing: -.04em; }
 .sol .arr { display: inline-block; }
@@ -211,7 +210,7 @@ h1, h2 { font-weight: 600; letter-spacing: -.045em; line-height: 1.02; text-wrap
 .port .hook-t { left: 70px; top: 110px; width: 760px; }
 .port .hook-t h1 { font-size: 82px; }
 .port .hook-t .sub { margin-top: 28px; font-size: 36px; }
-.port .prob, .port .slide[data-i="9"] .prob { left: 70px; right: 70px; top: 500px; }
+.port .prob { left: 70px; right: 70px; top: 500px; }
 .port .prob h1 { font-size: 92px; }
 .port .sol { font-size: 72px; }
 .port .nfc-t { left: 70px; top: 130px; width: 760px; }
@@ -346,12 +345,6 @@ const SLIDES = [
       <ul class="a" style="--d:2.8"><li>Ingen bindningstid</li><li>Inget publiceras utan ditt ok</li><li>NFC-kortet vid kassan</li></ul>
     </div>` },
 
-  { id: 'control', title: 'Du bestämmer', html: () => `${GLOW}
-    <div class="prob">
-      <h1 class="a" style="--d:.2">Inget publiceras utan <i>ditt ok.</i></h1>
-      <h1 class="a" style="--d:1.6">Inga falska recensioner. <i>Aldrig.</i></h1>
-      <h1 class="a" style="--d:3">Ingen <i>bindningstid.</i></h1>
-    </div>` },
   { id: 'faq', title: 'Frågor', html: () => `
     <p class="tagline">Vanliga frågor</p>
     <div class="faq">
