@@ -1,12 +1,13 @@
 <!doctype html>
-<html lang="sv">
+<html lang="sv" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tack! – Guestwise</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#fbfaf7">
+<meta name="theme-color" content="#fafafa">
 <link rel="icon" href="logo/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="gw-tokens.css">
 <link rel="preload" href="fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="pages.css">
 <style>
@@ -26,7 +27,7 @@
   @keyframes draw { to { stroke-dashoffset: 0; } }
   @keyframes pop { 60% { opacity: 1; transform: scale(1.06); } to { opacity: 1; transform: scale(1); } }
   .burst i { position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px; opacity: 0; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); background: var(--accent); animation: spark .9s cubic-bezier(.15, .8, .3, 1) 2.05s forwards; }
-  .burst i:nth-child(2n) { background: var(--rose); } .burst i:nth-child(3n) { background: var(--lilac); } .burst i:nth-child(4n) { background: #f2a900; }
+  .burst i:nth-child(2n) { background: var(--rose); } .burst i:nth-child(3n) { background: var(--lilac); } .burst i:nth-child(4n) { background: var(--gw-star); }
   @keyframes spark { 0% { opacity: 1; transform: translate(0, 0) scale(.3); } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), var(--y)) scale(1) rotate(100deg); } }
   /* 3: the words */
   .in { opacity: 0; transform: translateY(14px); animation: rise .7s var(--ease) forwards; }
@@ -35,19 +36,19 @@
   .lead { margin: 18px auto 0; animation-delay: 2.25s; }
   .lead b { color: var(--ink); font-weight: 500; }
   /* preview of the about page */
-  .peek { display: grid; grid-template-columns: 1.1fr 1fr; gap: 0; max-width: 760px; margin: 44px auto 0; text-align: left; background: var(--card); border-radius: 22px; box-shadow: 0 0 0 1px var(--line), 0 24px 60px -30px rgba(60, 30, 10, .35); overflow: hidden; text-decoration: none; transition: transform .3s var(--ease), box-shadow .3s; animation-delay: 2.45s; }
-  .peek:hover { transform: translateY(-3px); box-shadow: 0 0 0 1px var(--line), 0 30px 70px -30px rgba(60, 30, 10, .45); }
+  .peek { display: grid; grid-template-columns: 1.1fr 1fr; gap: 0; max-width: 760px; margin: 44px auto 0; text-align: left; background: var(--card); border-radius: 22px; box-shadow: 0 0 0 1px var(--line), 0 24px 60px -30px rgb(12 40 110 / .22); overflow: hidden; text-decoration: none; transition: transform .3s var(--ease), box-shadow .3s; animation-delay: 2.45s; }
+  .peek:hover { transform: translateY(-3px); box-shadow: 0 0 0 1px var(--line), 0 30px 70px -30px rgb(12 40 110 / .3); }
   .peek .pt { padding: 26px 28px; display: grid; gap: 10px; align-content: center; }
   .peek small { font-size: 13px; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
   .peek h2 { font-size: 26px; }
   .peek p { color: var(--muted); font-size: 16px; }
   .peek .go { margin-top: 6px; font-weight: 500; color: var(--ink); display: inline-flex; gap: 6px; align-items: center; }
   .peek .go span { transition: transform .25s var(--ease); } .peek:hover .go span { transform: translateX(4px); }
-  .peek .pv { position: relative; min-height: 210px; background: linear-gradient(135deg, #fff4ec, #ffe6ee 55%, #efeaff); display: grid; place-items: center; overflow: hidden; }
+  .peek .pv { position: relative; min-height: 210px; background: linear-gradient(135deg, #eef4ff, #e1ecff 55%, #f2f2f2); display: grid; place-items: center; overflow: hidden; }
   .pv .mini { width: 78%; background: #fff; border-radius: 14px; padding: 14px; box-shadow: 0 14px 34px -18px rgba(0, 0, 0, .3); font-size: 12px; display: grid; gap: 8px; transform: rotate(-3deg); }
   .pv .mini b { font-size: 15px; letter-spacing: -0.02em; }
-  .pv .mini i { display: block; height: 7px; border-radius: 9px; background: #eee9e2; } .pv .mini i:nth-of-type(2) { width: 80%; } .pv .mini i:nth-of-type(3) { width: 55%; }
-  .pv .mini .row { display: flex; gap: 6px; } .pv .mini .row span { flex: 1; height: 34px; border-radius: 8px; background: #fbf3ee; }
+  .pv .mini i { display: block; height: 7px; border-radius: 9px; background: var(--gw-grey-200); } .pv .mini i:nth-of-type(2) { width: 80%; } .pv .mini i:nth-of-type(3) { width: 55%; }
+  .pv .mini .row { display: flex; gap: 6px; } .pv .mini .row span { flex: 1; height: 34px; border-radius: 8px; background: var(--gw-grey-100); }
   .after { margin-top: 36px; display: grid; justify-items: center; gap: 14px; animation-delay: 2.6s; }
   .after p { font-size: 15px; color: var(--muted); }
   .home { margin-top: 30px; animation-delay: 2.7s; }
@@ -63,12 +64,12 @@
   </div>
 </header>
 <main>
-  <div class="glowtop" aria-hidden="true"><img src="star-glow.webp" alt="" width="520" height="520"></div>
+  <div class="glowtop" aria-hidden="true"><img src="star-glow-blue.svg" alt="" width="520" height="520"></div>
   <div class="wrap">
     <div class="stage" aria-hidden="true">
       <span class="trail"></span>
       <svg class="plane" viewBox="0 0 64 64"><path d="M6 30 58 8 46 56 32 40z"/><path d="M32 40 58 8 26 36l2 16z"/></svg>
-      <svg class="done" viewBox="0 0 132 132"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb35c"/><stop offset=".5" stop-color="#ff6a3d"/><stop offset="1" stop-color="#ff6fa0"/></linearGradient></defs><circle class="fill" cx="66" cy="66" r="56"/><circle class="ring" cx="66" cy="66" r="60"/><path class="tick" d="M42 68l16 16 32-34"/></svg>
+      <svg class="done" viewBox="0 0 132 132"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fc3ff"/><stop offset=".5" stop-color="#3d80ff"/><stop offset="1" stop-color="#0c5ff5"/></linearGradient></defs><circle class="fill" cx="66" cy="66" r="56"/><circle class="ring" cx="66" cy="66" r="60"/><path class="tick" d="M42 68l16 16 32-34"/></svg>
       <div class="burst"><i style="--x:-90px;--y:-40px"></i><i style="--x:-100px;--y:20px"></i><i style="--x:-60px;--y:70px"></i><i style="--x:-30px;--y:-90px"></i><i style="--x:90px;--y:-40px"></i><i style="--x:100px;--y:20px"></i><i style="--x:60px;--y:70px"></i><i style="--x:30px;--y:-90px"></i></div>
     </div>
     <h1 class="in" id="title" data-t="h1">Tack! Bokningen är skickad.</h1>
