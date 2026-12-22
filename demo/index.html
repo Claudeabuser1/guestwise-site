@@ -364,7 +364,7 @@ function start() {
       <input class="field" id="bn" autocomplete="off" spellcheck="false" maxlength="40" placeholder="${esc(T[key].name)}">
     </div>
     <button class="btn hot wide" id="go" type="button">Visa demon</button>
-    <p class="fine">Exempeldata. Visar allt som ingår i Pro.</p>
+    <p class="fine">Exempeldata. Visar även sådant som kommer senare.</p>
   </div>`;
   app.querySelectorAll('.types button').forEach((b) => b.addEventListener('click', () => {
     key = b.dataset.k; app.querySelectorAll('.types button').forEach((x) => x.setAttribute('aria-pressed', x === b));
@@ -392,7 +392,7 @@ function render() {
   app.innerHTML = `
   <header class="top">
     <button class="back" id="back" type="button" aria-label="Byt företag"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <div class="who"><img src="${MARK}" alt="" width="22" height="28"><div style="min-width:0"><div class="bname">${esc(S.name)}</div><div class="plan">Guestwise Pro · exempel</div></div></div>
+    <div class="who"><img src="${MARK}" alt="" width="22" height="28"><div style="min-width:0"><div class="bname">${esc(S.name)}</div><div class="plan">Guestwise · exempel</div></div></div>
     <button class="btn hot sm" id="lead" type="button">Boka visning</button>
   </header>
   <main id="main"></main>
@@ -541,7 +541,7 @@ function chat() {
     ask(q, 'Bra fråga! I den riktiga appen svarar jag på allt om ert företag, utifrån era recensioner, era siffror och grannarna. I demon kan jag svara på förslagen nedan.'); });
 }
 
-// ---------- Marknad (Pro) ----------
+// ---------- Marknad (kommer senare) ----------
 function mkt() {
   const d = D();
   $('#main').innerHTML = `<section class="screen" aria-labelledby="h">
@@ -579,9 +579,8 @@ function lead() {
       <h2 id="lh">Vill ni vara med från start?</h2>
       <p class="fine" style="margin-top:6px">Vi lanserar våren 2027, och de första 14 dagarna är gratis. Lämna era uppgifter så bokar vi en visning med era egna recensioner.</p>
       <div class="plans num">
-        <div><strong>Bas</strong><b>299 kr/mån</b><small>Bevakning av recensioner, veckorapport</small></div>
-        <div><strong>Tillväxt</strong><b>599 kr/mån</b><small>+ svarsutkast, grannarna, rådgivare i chatt</small></div>
-        <div class="on"><strong>Pro, det ni just såg</strong><b>1 199 kr/mån</b><small>+ nyhetsbrev, sociala medier, hemsidan</small></div>
+        <div class="on"><strong>Bas</strong><b>499 kr/mån</b><small>Bevakning av recensioner, svarsutkast</small></div>
+        <div><strong>Tillväxt</strong><b>899 kr/mån</b><small>Kommer snart: + veckorapport, grannarna, rådgivare i chatt</small></div>
       </div>
       <p class="fine" style="margin-top:8px">Ingen bindningstid. Exklusive moms.</p>
       <form novalidate>
