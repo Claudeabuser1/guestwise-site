@@ -360,7 +360,7 @@
     <div class="wrap faq">
       <div>
         <h2 class="rv" data-t="fqh">Frågor</h2>
-        <p class="sub rv" style="--i:1"><span data-t="fqs">Hittar du inte svaret? Mejla oss på</span> <a href="mailto:hej@guestwise.eu">hej@guestwise.eu</a></p>
+        <p class="sub rv" style="--i:1"><span data-t="fqs">Hittar du inte svaret? Mejla oss på</span> <a href="mailto:info@guestwise.eu">info@guestwise.eu</a></p>
         <div class="chat" aria-hidden="true">
           <p class="me rv" style="--i:2" data-t="ch1">Hur gick veckan?</p>
           <p class="rv" style="--i:4" data-t="ch2">6 nya recensioner, snitt 4,8. Två väntar på ditt ok.</p>
@@ -399,7 +399,7 @@
 <footer>
   <div class="wrap">
     <div class="fbig" aria-hidden="true">Guestwise</div>
-    <div class="frow"><span>© 2026 Guestwise</span><span><a href="integritet.html" data-t="privacy">Integritetspolicy</a> · <a href="mailto:hej@guestwise.eu">hej@guestwise.eu</a> · <a href="https://www.instagram.com/guestwise.eu/" target="_blank" rel="noopener">Instagram</a> · <a href="https://www.linkedin.com/in/guestwise-eu-264177453" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://www.tiktok.com/@guestwise.eu" target="_blank" rel="noopener">TikTok</a></span></div>
+    <div class="frow"><span>© 2026 Guestwise</span><span><a href="integritet.html" data-t="privacy">Integritetspolicy</a> · <a href="mailto:info@guestwise.eu">info@guestwise.eu</a> · <a href="https://www.instagram.com/guestwise.eu/" target="_blank" rel="noopener">Instagram</a> · <a href="https://www.linkedin.com/in/guestwise-eu-264177453" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://www.tiktok.com/@guestwise.eu" target="_blank" rel="noopener">TikTok</a></span></div>
   </div>
 </footer>
 
@@ -417,7 +417,7 @@
   const T = {
     en: {
       skip: 'Skip to content', n1: 'How it works', n2: 'Features', n3: 'Pricing', n4: 'FAQ', cta: 'Book a demo', cta2: 'Book a demo',
-      privacy: 'Privacy policy', h1: 'More guests, happier guests', lede: 'The AI assistant that turns happy guests into new guests.', bizl: 'Business name', biz: 'Business name', maill: 'Email', mail: 'Email', phonel: 'Phone (optional)', phone: 'Phone (optional)', sending: 'Sending…', formErr: 'Something went wrong. Try again, or email us at hej@guestwise.eu.',
+      privacy: 'Privacy policy', h1: 'More guests, happier guests', lede: 'The AI assistant that turns happy guests into new guests.', bizl: 'Business name', biz: 'Business name', maill: 'Email', mail: 'Email', phonel: 'Phone (optional)', phone: 'Phone (optional)', sending: 'Sending…', formErr: 'Something went wrong. Try again, or email us at info@guestwise.eu.',
       note: '20 minutes, free. We go through your own reviews, live.', scroll: 'Scroll', howh: 'How it works', hows: 'Three steps. You only do the last one.',
       rev: 'Good coffee, but I waited 20 minutes for my sandwich on a Saturday.', draft: 'Suggested reply',
       c1h: 'No review slips through', c1p: 'The moment a guest posts on Google, Guestwise sees it. Even the one that lands at eleven on a Friday night.',
@@ -467,7 +467,7 @@
 
   // book a demo: the request goes straight to our inbox (via Web3Forms), then the visitor lands on the thank-you page
   const FORM_KEY = 'd97c245d-9ab5-4be1-9cc9-070935691940';
-  const SV_FORM = { sending: 'Skickar…', formErr: 'Något gick fel. Försök igen, eller mejla oss på hej@guestwise.eu.' };
+  const SV_FORM = { sending: 'Skickar…', formErr: 'Något gick fel. Försök igen, eller mejla oss på info@guestwise.eu.' };
   document.querySelectorAll('[data-book]').forEach((f) => f.addEventListener('submit', async (e) => {
     e.preventDefault();
     const err = f.querySelector('.ferr'), btn = f.querySelector('button'), msg = (k) => (lang === 'en' ? T.en[k] : SV_FORM[k]);
