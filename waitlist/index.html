@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0e0d0c">
 <title>Väntelistan · Guestwise</title>
-<meta name="description" content="Skriv upp ert företag på Guestwise väntelista. Första månaden gratis när vi lanserar våren 2027.">
+<meta name="description" content="Skriv upp ert företag på Guestwise väntelista. Testa gratis i 14 dagar när vi lanserar våren 2027.">
 <link rel="icon" href="../logo/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="../fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -51,7 +51,7 @@ footer a { color: inherit; }
 <main>
   <a class="brand" href="../" aria-label="Guestwise" translate="no"><img src="../logo/gw-g.svg" alt="" width="17" height="23">uestwise</a>
   <div data-body>
-    <h1>Väntelistan. <em>Första månaden gratis.</em></h1>
+    <h1>Väntelistan. <em>14 dagar gratis.</em></h1>
     <p class="sub">Guestwise svarar på era recensioner, ger er fler och berättar vad gästerna tycker. Vi lanserar våren 2027.</p>
     <form novalidate>
       <label>Företagets namn<input name="biz" autocomplete="organization" spellcheck="false" maxlength="80" placeholder="Kafé Exempel…"></label>
@@ -87,7 +87,7 @@ f.addEventListener('submit', async (e) => {
       'Företag': biz, 'Namn': f.who.value.trim() || '–', 'Telefon': phone || '–', 'E-post': email || '–', 'Källa': 'QR / guestwise.eu/waitlist', ...(email ? { replyto: email } : {}) }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok || j.success === false) throw new Error(j.message || r.status);
-    document.querySelector('[data-body]').innerHTML = `<div class="thanks" tabindex="-1"><h2>Tack, ${esc(biz)}!</h2><p>Ni står på väntelistan, och första månaden blir gratis. Vi hör av oss före lanseringen våren 2027.</p><p><a href="../">Läs mer på guestwise.eu</a></p></div>`;
+    document.querySelector('[data-body]').innerHTML = `<div class="thanks" tabindex="-1"><h2>Tack, ${esc(biz)}!</h2><p>Ni står på väntelistan, och de första 14 dagarna är gratis. Vi hör av oss före lanseringen våren 2027.</p><p><a href="../">Läs mer på guestwise.eu</a></p></div>`;
     document.querySelector('.thanks').focus();
   } catch (x) { err.textContent = 'Kunde inte skicka. Kolla nätet och försök igen.'; err.hidden = false; btn.disabled = false; btn.textContent = 'Skriv upp oss'; }
 });

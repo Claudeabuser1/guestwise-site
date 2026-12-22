@@ -298,10 +298,10 @@ const SLIDES = [
   { id: 'advisor', title: 'Rådgivaren', scene: 'advisor', ask: 3, cam: [[0, [640, 300], 1.4]], note: '”Och du kan fråga den vad som helst om ditt företag. Den svarar utifrån era egna recensioner.”',
     h: 'Fråga vad som helst. <em>Den kan ditt företag.</em>' },
 
-  { id: 'offer', title: 'Erbjudandet', note: '”Vi lanserar våren 2027. Står ni på väntelistan får ni första månaden gratis, och ingen bindningstid.”', html: () => `${GLOW}
+  { id: 'offer', title: 'Erbjudandet', note: '”Vi lanserar våren 2027. Står ni på väntelistan får ni 14 dagar gratis, och ingen bindningstid.”', html: () => `${GLOW}
     <div class="offer">
       <h1 class="a" style="--d:.2">Ansök nu <span class="arr nudge" aria-hidden="true">→</span></h1>
-      <h1 class="a" style="--d:1"><em>Få första månaden gratis.</em></h1>
+      <h1 class="a" style="--d:1"><em>Få 14 dagar gratis.</em></h1>
       <p class="sub a" style="--d:2">Gäller alla som står på väntelistan när vi lanserar våren 2027.</p>
       <ul class="a" style="--d:2.8"><li>Ingen bindningstid</li><li>Inget publiceras utan ditt ok</li><li>NFC-kortet vid kassan</li></ul>
     </div>` },
@@ -324,7 +324,7 @@ const SLIDES = [
       <div><b>Publiceras något utan att jag godkänner det?</b><p>Nej. Varje svar väntar på ditt ok. Vill du kan svar på 4 och 5 stjärnor gå ut automatiskt.</p></div>
       <div><b>Låter svaren som en robot?</b><p>Nej. Varje svar handlar om det gästen skrev, på gästens språk. Du kan ändra allt.</p></div>
       <div><b>Hur kommer svaren ut på Google?</b><p>Vid lansering kopplar vi Guestwise till er Google-profil. Du godkänner, vi publicerar.</p></div>
-      <div><b>Vad kostar det?</b><p>Från 299 kr i månaden, utan bindningstid. Står ni på väntelistan är första månaden gratis.</p></div>
+      <div><b>Vad kostar det?</b><p>Från 299 kr i månaden, utan bindningstid. De första 14 dagarna är gratis.</p></div>
       <div><b>Köper ni recensioner?</b><p>Aldrig. Vi gör det bara lättare för riktiga gäster att lämna en.</p></div>
       <div><b>När kan vi börja?</b><p>Vi lanserar våren 2027. Väntelistan får börja först.</p></div>
     </div>` }
@@ -491,7 +491,7 @@ function openSheet() {
   const scrim = document.createElement('div'); scrim.className = 'scrim';
   const sh = document.createElement('div'); sh.className = 'sheet'; sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true'); sh.setAttribute('aria-labelledby', 'wlh');
   sh.innerHTML = `<button class="x" type="button" aria-label="Stäng" data-close>×</button><div data-body>
-    <h2 id="wlh">Väntelistan</h2><p class="fine">Första månaden gratis när vi lanserar våren 2027. Ingen bindningstid.</p>
+    <h2 id="wlh">Väntelistan</h2><p class="fine">14 dagar gratis när vi lanserar våren 2027. Ingen bindningstid.</p>
     <form novalidate>
       <label>Företagets namn<input name="biz" autocomplete="organization" spellcheck="false" maxlength="80" placeholder="Kafé Exempel…"></label>
       <label>Ditt namn<input name="who" autocomplete="name" maxlength="80" placeholder="Förnamn…"></label>
